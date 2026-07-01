@@ -2,6 +2,12 @@
 
 **Turn your shipped work into LinkedIn posts.**
 
+<p align="center">
+  <a href="https://loudship.vercel.app"><img src="loudship.png" alt="Loudship — turn your shipped GitHub work into LinkedIn post drafts" width="900"></a>
+</p>
+
+<p align="center"><a href="https://loudship.vercel.app"><b>▶ Live demo — loudship.vercel.app</b></a></p>
+
 Loudship reads what you built on GitHub (merged PRs, releases, new projects, recent commits) and drafts LinkedIn posts in your voice. It's for developers who'd rather ship than self-promote: introverts, non-native English speakers, anyone who knows they should post but freezes on the empty box.
 
 What it does:
