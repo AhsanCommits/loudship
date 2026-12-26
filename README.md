@@ -27,7 +27,6 @@ What it does:
 ```bash
 # 1. Install dependencies.
 npm install
-#    On a drive without symlink support (for example exFAT), use: npm install --no-bin-links
 
 # 2. (optional) Set up the connectors. See "OAuth setup" below.
 cp .env.example .env.local   # then fill in the client IDs and secrets
@@ -96,15 +95,13 @@ The public origin is resolved automatically: on Vercel it uses the production do
 
 Your AI API key is entered in Settings, kept in `localStorage`, and sent straight from your browser to Anthropic or OpenAI (`dangerouslyAllowBrowser`). It's never transmitted to or logged by the Loudship server.
 
-GitHub and LinkedIn access tokens are stored in `httpOnly` cookies on your own machine. The local API routes use them to read your activity. A short-lived `state` cookie guards against CSRF.
+GitHub and LinkedIn access tokens are stored in `httpOnly` cookies in your browser. The API routes use them to read your activity. A short-lived `state` cookie guards against CSRF.
 
-There's no database. This is a single-user local app. The auth layer is structured so you could later swap it for Auth.js plus a database to make it multi-user without touching the UI, but that isn't part of this build.
+There's no database, so nothing you load or write is kept on the server.
 
 GitHub access is read-only: public work, plus the private repos you pick. A sign-in lasts 8 hours. LinkedIn access is read-only too. Loudship drafts; you copy and post. It never publishes anything for you.
 
 ## Scripts
-
-The scripts call the Next.js binary directly instead of relying on `node_modules/.bin`, so they also work on drives without symlink support (for example exFAT):
 
 | Command | What it does |
 | --- | --- |
@@ -114,8 +111,6 @@ The scripts call the Next.js binary directly instead of relying on `node_modules
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Check the types |
 | `npm test` | Run the tests |
-
-On such drives, install with `npm install --no-bin-links`.
 
 ## Tech
 
@@ -138,14 +133,9 @@ src/
   lib/                         types, store (localStorage), llm, prompt, oauth, github
 ```
 
-## Roadmap
-
-- [ ] Tests and CI on every pull request
-- [ ] Contributor guide, issue templates and "good first issue" issues
-
 ## Contributing
 
-Issues and pull requests are welcome. For anything bigger than a small fix, open an issue first so we can agree on the approach. Run `npm run lint`, `npm run typecheck` and `npm test` before you open a pull request.
+Issues and pull requests are welcome, and so are first-time contributors. [CONTRIBUTING.md](CONTRIBUTING.md) covers running it, proposing a change and the code style.
 
 ## License
 
