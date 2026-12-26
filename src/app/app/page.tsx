@@ -191,7 +191,8 @@ export default function Home() {
                   loading={loadingItems}
                   error={itemsError}
                   connected={ghConnected}
-                  configured={connections?.configured.github ?? false}
+                  // Unknown until loaded: assume yes, so visitors never see "isn't set up" by mistake.
+                  configured={connections?.configured.github ?? true}
                   installUrl={connections?.github.installUrl}
                   selectedId={selected?.id ?? null}
                   onSelect={setSelected}

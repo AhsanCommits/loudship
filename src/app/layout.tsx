@@ -7,10 +7,14 @@ const schibsted = Schibsted_Grotesk({
   subsets: ["latin"],
 });
 
+const title = "Loudship: turn your shipped work into LinkedIn posts";
+const description =
+  "Loudship reads your merged pull requests, releases and commits on GitHub and drafts the LinkedIn post. Free, open source, and nothing is posted for you.";
+
 export const metadata: Metadata = {
-  title: "Loudship: turn your shipped work into LinkedIn posts",
-  description:
-    "Loudship turns your real work (merged PRs, releases, projects) into LinkedIn posts. Built for developers who'd rather ship than self-promote.",
+  title,
+  description,
+  openGraph: { title, description, siteName: "Loudship", type: "website" },
 };
 
 export default function RootLayout({
