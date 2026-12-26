@@ -1,10 +1,13 @@
+import type { z } from "zod";
+import { errorKind, HttpError, log } from "./log";
+import { githubCommits, githubReleases, githubRepos, githubSearch, githubUser } from "./schemas";
 import type { WorkItem } from "./types";
 
 /** Minimal GitHub REST client used by the activity API route. */
 
 const API = "https://api.github.com";
 
-async function gh<T>(token: string, path: string): Promise<T> {
+async function gh<T>(token: string, path: string, schema: z.ZodType<T>): Promise<T> {
   const res = await fetch(`${API}${path}`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -15,9 +18,15 @@ async function gh<T>(token: string, path: string): Promise<T> {
     cache: "no-store",
   });
   if (!res.ok) {
-    throw new Error(`GitHub ${path} → ${res.status}`);
+    throw new HttpError(res.status);
   }
-  return res.json() as Promise<T>;
+  return schema.parse(await res.json());
+}
+
+/** One part of the feed failed. The rest still loads, so say which part and carry on. */
+function skipped(part: string, e: unknown) {
+  log("warn", "github_part_skipped", { part, reason: errorKind(e) });
+  return null;
 }
 
 function truncate(s: string | null | undefined, n = 400): string {
@@ -30,50 +39,8 @@ function repoShort(fullName: string): string {
   return fullName.split("/").slice(-1)[0] ?? fullName;
 }
 
-export interface GithubUser {
-  login: string;
-  name: string | null;
-  avatar_url: string;
-}
-
 export function getUser(token: string) {
-  return gh<GithubUser>(token, "/user");
-}
-
-interface SearchResp {
-  items: {
-    title: string;
-    body: string | null;
-    html_url: string;
-    closed_at: string | null;
-    updated_at: string;
-    repository_url: string;
-  }[];
-}
-
-interface Repo {
-  full_name: string;
-  name: string;
-  html_url: string;
-  description: string | null;
-  language: string | null;
-  stargazers_count: number;
-  created_at: string;
-  pushed_at: string;
-}
-
-interface Release {
-  name: string | null;
-  tag_name: string;
-  body: string | null;
-  html_url: string;
-  published_at: string | null;
-}
-
-interface CommitItem {
-  sha: string;
-  html_url: string;
-  commit: { message: string; author: { date?: string } | null };
+  return gh(token, "/user", githubUser);
 }
 
 /** Pull a unified, recent feed of the user's shipped work. */
@@ -85,9 +52,10 @@ export async function getActivity(token: string): Promise<WorkItem[]> {
   // 1) Merged pull requests (the core "I shipped X" — includes private repos the user picked).
   try {
     const q = encodeURIComponent(`is:pr is:merged author:${login}`);
-    const search = await gh<SearchResp>(
+    const search = await gh(
       token,
       `/search/issues?q=${q}&sort=updated&order=desc&per_page=15`,
+      githubSearch,
     );
     for (const pr of search.items) {
       const repo = pr.repository_url.replace(`${API}/repos/`, "");
@@ -101,16 +69,17 @@ export async function getActivity(token: string): Promise<WorkItem[]> {
         date: pr.closed_at ?? pr.updated_at,
       });
     }
-  } catch {
-    /* skip section */
+  } catch (e) {
+    skipped("merged_prs", e);
   }
 
   // 2) Newly created repos / projects.
-  let pushedRepos: Repo[] = [];
+  let pushedRepos: z.infer<typeof githubRepos> = [];
   try {
-    const created = await gh<Repo[]>(
+    const created = await gh(
       token,
       "/user/repos?affiliation=owner&sort=created&direction=desc&per_page=10",
+      githubRepos,
     );
     for (const r of created.slice(0, 6)) {
       items.push({
@@ -126,23 +95,24 @@ export async function getActivity(token: string): Promise<WorkItem[]> {
           .join(" · "),
       });
     }
-  } catch {
-    /* skip section */
+  } catch (e) {
+    skipped("projects", e);
   }
 
   // 3) Releases on the most recently pushed repos.
   try {
-    pushedRepos = await gh<Repo[]>(
+    pushedRepos = await gh(
       token,
       "/user/repos?affiliation=owner&sort=pushed&direction=desc&per_page=10",
+      githubRepos,
     );
     const releaseLists = await Promise.all(
       pushedRepos.slice(0, 8).map(async (r) => {
         try {
-          const rels = await gh<Release[]>(token, `/repos/${r.full_name}/releases?per_page=1`);
+          const rels = await gh(token, `/repos/${r.full_name}/releases?per_page=1`, githubReleases);
           return rels[0] ? { repo: r.full_name, rel: rels[0] } : null;
-        } catch {
-          return null;
+        } catch (e) {
+          return skipped("releases", e);
         }
       }),
     );
@@ -161,8 +131,8 @@ export async function getActivity(token: string): Promise<WorkItem[]> {
         meta: rel.tag_name,
       });
     }
-  } catch {
-    /* skip section */
+  } catch (e) {
+    skipped("releases", e);
   }
 
   // 4) Recent commit activity — list commits the user authored on their most
@@ -173,13 +143,14 @@ export async function getActivity(token: string): Promise<WorkItem[]> {
     const commitLists = await Promise.all(
       pushedRepos.slice(0, 8).map(async (r) => {
         try {
-          const commits = await gh<CommitItem[]>(
+          const commits = await gh(
             token,
             `/repos/${r.full_name}/commits?author=${encodeURIComponent(login)}&since=${since}&per_page=10`,
+            githubCommits,
           );
           return { repo: r.full_name, commits };
-        } catch {
-          return null;
+        } catch (e) {
+          return skipped("commits", e);
         }
       }),
     );
@@ -201,8 +172,8 @@ export async function getActivity(token: string): Promise<WorkItem[]> {
         meta: `${commits.length} commit${commits.length === 1 ? "" : "s"}`,
       });
     }
-  } catch {
-    /* skip section */
+  } catch (e) {
+    skipped("commits", e);
   }
 
   // Sort newest-first, de-dupe by id, cap the feed.

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/github";
+import { errorKind, log } from "@/lib/log";
 import {
   COOKIES,
   callbackUrl,
@@ -8,6 +9,7 @@ import {
   env,
   setCookie,
 } from "@/lib/oauth";
+import { tokenReply } from "@/lib/schemas";
 
 export const runtime = "nodejs";
 
@@ -19,8 +21,10 @@ export async function GET(req: Request) {
   const c = await cookies();
   const savedState = c.get(COOKIES.stateGithub)?.value;
 
-  const fail = (reason: string) =>
-    NextResponse.redirect(new URL(`/app?error=${reason}`, req.url));
+  const fail = (reason: string, cause?: string) => {
+    log("warn", "sign_in_failed", { reason, cause });
+    return NextResponse.redirect(new URL(`/app?error=${reason}`, req.url));
+  };
 
   if (!code || !state || state !== savedState) return fail("github_state");
 
@@ -35,7 +39,7 @@ export async function GET(req: Request) {
         redirect_uri: callbackUrl(req, "github"),
       }),
     });
-    const tokenJson = (await tokenRes.json()) as { access_token?: string; expires_in?: number };
+    const tokenJson = tokenReply.parse(await tokenRes.json());
     const accessToken = tokenJson.access_token;
     if (!accessToken) return fail("github_token");
 
@@ -55,7 +59,7 @@ export async function GET(req: Request) {
     );
     clearCookie(res, COOKIES.stateGithub);
     return res;
-  } catch {
-    return fail("github_exchange");
+  } catch (e) {
+    return fail("github_exchange", errorKind(e));
   }
 }
