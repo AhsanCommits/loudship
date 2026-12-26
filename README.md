@@ -18,7 +18,7 @@ What it does:
 - Connect LinkedIn (optional) so posts sound more like you. It only reads your profile. Loudship never posts for you.
 - Bring your own AI key (Anthropic or OpenAI). The key stays in your browser and goes straight to the provider. Loudship's server never sees it.
 - Tune each post: tone, length, three variations per run, plus humble, emoji, and hashtag toggles.
-- Pick a creator style to write in the spirit of a well-known LinkedIn voice. This emulates the writing style only. Loudship is not affiliated with or endorsed by any named creator, and the avatars are generated illustrations.
+- Pick a writing style: your own voice, short and punchy, systems and frameworks, story-led, a practical list, or playful.
 
 **Free and open source.** Loudship is free to use, with no paid plan, and the code is open for anyone to read and improve. Contributions are welcome (see [Contributing](#contributing)).
 
@@ -140,7 +140,6 @@ src/
 
 - [ ] Landing page at `/`, with the app moved to `/app`
 - [ ] Short demo clip and screenshots
-- [ ] Writing styles described by style rather than by creator name
 - [ ] Tests and CI on every pull request
 - [ ] Contributor guide, issue templates and "good first issue" issues
 

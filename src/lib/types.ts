@@ -54,7 +54,7 @@ export interface Settings {
 export interface GenerationOptions {
   tone: Tone;
   length: Length;
-  creatorStyleId: string;
+  styleId: string;
   humble: boolean;
   emoji: boolean;
   hashtags: boolean;
