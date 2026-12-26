@@ -11,6 +11,7 @@ const FAQ = [
   { q: "Where does my AI key go?", a: "It's saved in this browser and sent straight to the AI provider you pick. It never reaches Loudship's server, and you can clear it in Settings." },
   { q: "What passes through Loudship's server?", a: "Your GitHub activity, on its way to your browser. There's no database, so it isn't kept. The piece of work you pick then goes to your AI provider to write the drafts." },
   { q: "Can it see my private work?", a: "Only in the repos you choose on GitHub. It reads titles, descriptions, release notes and commit messages, not your files." },
+  { q: "Why does GitHub say \"Act on your behalf\"?", a: "GitHub shows that line for every app that signs you in this way. Loudship only has read permission, so it can't change your repos or post anything as you." },
   { q: "Will it post to LinkedIn for me?", a: "No. You copy a draft, change what you like, and post it yourself." },
   { q: "Can I run it myself?", a: "Yes. It's MIT licensed, and the README takes you from clone to running app." },
 ];
