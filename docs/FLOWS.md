@@ -43,7 +43,7 @@ sequenceDiagram
   L->>P: One list of work
 ```
 
-Each part can fail alone. If GitHub refuses the releases, you still get everything else, and the log says which part was skipped and why. If the very first question fails, the page asks you to reconnect.
+The parts load at the same time, and each can fail alone. If GitHub refuses the releases, you still get everything else, and the log says which part was skipped and why. If the very first question fails, the page asks you to reconnect.
 
 Code: `getActivity` in `src/lib/github.ts`.
 
