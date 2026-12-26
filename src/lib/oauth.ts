@@ -40,6 +40,11 @@ export function isConfigured() {
   };
 }
 
+/** Show invented work instead of asking GitHub, so the app runs with no setup. */
+export function sampleData() {
+  return process.env.SAMPLE_DATA === "1";
+}
+
 /**
  * Resolve the app's public origin (scheme + host) so OAuth redirect URIs are
  * correct in every environment. Priority, highest first:

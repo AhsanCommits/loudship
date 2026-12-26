@@ -11,10 +11,10 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. The landing page and most of the app work with no setup. Two parts need something from you:
+Open <http://localhost:3000>. The landing page and most of the app work with no setup. Two things need a little more:
 
-- **Loading your GitHub work** needs a GitHub App. The [README](README.md#oauth-setup) has the steps.
-- **Writing drafts** needs your own Anthropic or OpenAI key, added in the app's Settings. It stays in your browser.
+- **A feed to work with:** copy `.env.example` to `.env.local` and set `SAMPLE_DATA=1` to get invented work. Your real work needs a GitHub App, and the [README](README.md#oauth-setup) has the steps.
+- **Drafts** need your own Anthropic or OpenAI key, added in the app's Settings. It stays in your browser.
 
 Never commit `.env.local` or a key. If one slips out, revoke it first and tidy up after.
 

@@ -38,6 +38,14 @@ npm run dev
 
 Then open the app at `/app`, click Settings, pick your AI provider, paste your API key, and connect GitHub.
 
+**Just looking around?** Set `SAMPLE_DATA=1` in `.env.local` and the feed fills with invented work, no GitHub App needed. `npm run seed` makes a fresh set.
+
+**With Docker**, one command builds and starts it with sample data on <http://localhost:3000>:
+
+```bash
+docker compose up --build
+```
+
 The app boots fine without any `.env.local`. The connector buttons stay disabled and the UI says they aren't configured, which is handy if you just want to look around. You still need your own AI key (in Settings) to generate posts.
 
 ## OAuth setup
@@ -111,6 +119,7 @@ GitHub access is read-only: public work, plus the private repos you pick. A sign
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Check the types |
 | `npm test` | Run the tests |
+| `npm run seed` | Make a fresh set of sample work |
 
 ## Tech
 

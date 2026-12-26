@@ -1,0 +1,116 @@
+[
+  {
+    "id": "sample:0",
+    "type": "pr",
+    "title": "Write tests for the export screen",
+    "summary": "Someone reported it last week and it was easy to repeat.",
+    "repo": "sample-dev/lime-whale",
+    "url": "https://example.com/sample-dev/lime-whale/pull/388",
+    "date": "2026-12-26T05:03:37.202Z"
+  },
+  {
+    "id": "sample:1",
+    "type": "commits",
+    "title": "Recent work on salmon-monkey",
+    "summary": "Fix a crash in the import screen · Make the import screen load faster",
+    "repo": "sample-dev/salmon-monkey",
+    "meta": "8 commits",
+    "url": "https://example.com/sample-dev/salmon-monkey/commits",
+    "date": "2026-12-25T03:03:37.202Z"
+  },
+  {
+    "id": "sample:2",
+    "type": "pr",
+    "title": "Add keyboard shortcuts to the settings page",
+    "summary": "It bothered me every time I used the app.",
+    "repo": "sample-dev/fuchsia-cow",
+    "url": "https://example.com/sample-dev/fuchsia-cow/pull/245",
+    "date": "2026-12-24T01:03:37.202Z"
+  },
+  {
+    "id": "sample:3",
+    "type": "release",
+    "title": "black-squirrel v1.6.7",
+    "summary": "Add keyboard shortcuts to the export screen. Make the sign-in form load faster.",
+    "repo": "sample-dev/black-squirrel",
+    "meta": "v1.6.7",
+    "url": "https://example.com/sample-dev/black-squirrel/releases/tag/v1.6.7",
+    "date": "2026-12-22T23:03:37.202Z"
+  },
+  {
+    "id": "sample:4",
+    "type": "pr",
+    "title": "Add keyboard shortcuts to the search page",
+    "summary": "Older phones felt it most.",
+    "repo": "sample-dev/lime-whale",
+    "url": "https://example.com/sample-dev/lime-whale/pull/68",
+    "date": "2026-12-21T21:03:37.202Z"
+  },
+  {
+    "id": "sample:5",
+    "type": "repo",
+    "title": "salmon-monkey",
+    "summary": "A small app for planning shared meals",
+    "repo": "sample-dev/salmon-monkey",
+    "meta": "TypeScript",
+    "url": "https://example.com/sample-dev/salmon-monkey/",
+    "date": "2026-12-20T19:03:37.202Z"
+  },
+  {
+    "id": "sample:6",
+    "type": "pr",
+    "title": "Remember the last choice in the date picker",
+    "summary": "It took three tries to get right, and the final version is shorter.",
+    "repo": "sample-dev/fuchsia-cow",
+    "url": "https://example.com/sample-dev/fuchsia-cow/pull/122",
+    "date": "2026-12-19T17:03:37.202Z"
+  },
+  {
+    "id": "sample:7",
+    "type": "commits",
+    "title": "Recent work on black-squirrel",
+    "summary": "Write tests for the settings page · Make the settings page load faster",
+    "repo": "sample-dev/black-squirrel",
+    "meta": "2 commits",
+    "url": "https://example.com/sample-dev/black-squirrel/commits",
+    "date": "2026-12-18T15:03:37.202Z"
+  },
+  {
+    "id": "sample:8",
+    "type": "release",
+    "title": "lime-whale v0.19.5",
+    "summary": "Write tests for the import screen. Add keyboard shortcuts to the sign-in form.",
+    "repo": "sample-dev/lime-whale",
+    "meta": "v0.19.5",
+    "url": "https://example.com/sample-dev/lime-whale/releases/tag/v0.19.5",
+    "date": "2026-12-17T13:03:37.202Z"
+  },
+  {
+    "id": "sample:9",
+    "type": "pr",
+    "title": "Make the date picker load faster",
+    "summary": "It took three tries to get right, and the final version is shorter.",
+    "repo": "sample-dev/salmon-monkey",
+    "url": "https://example.com/sample-dev/salmon-monkey/pull/376",
+    "date": "2026-12-16T11:03:37.202Z"
+  },
+  {
+    "id": "sample:10",
+    "type": "repo",
+    "title": "fuchsia-cow",
+    "summary": "Turn photos of notes into text",
+    "repo": "sample-dev/fuchsia-cow",
+    "meta": "TypeScript",
+    "url": "https://example.com/sample-dev/fuchsia-cow/",
+    "date": "2026-12-15T09:03:37.202Z"
+  },
+  {
+    "id": "sample:11",
+    "type": "pr",
+    "title": "Add keyboard shortcuts to the date picker",
+    "summary": "Someone reported it last week and it was easy to repeat.",
+    "repo": "sample-dev/black-squirrel",
+    "url": "https://example.com/sample-dev/black-squirrel/pull/78",
+    "date": "2026-12-14T07:03:37.202Z"
+  }
+]

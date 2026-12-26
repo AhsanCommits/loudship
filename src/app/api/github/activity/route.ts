@@ -2,11 +2,14 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getActivity } from "@/lib/github";
 import { errorKind, log } from "@/lib/log";
-import { COOKIES } from "@/lib/oauth";
+import { COOKIES, sampleData } from "@/lib/oauth";
+import sampleActivity from "@/sample/activity.json";
 
 export const runtime = "nodejs";
 
 export async function GET() {
+  if (sampleData()) return NextResponse.json({ items: sampleActivity });
+
   const c = await cookies();
   const token = c.get(COOKIES.ghToken)?.value;
   if (!token) {
