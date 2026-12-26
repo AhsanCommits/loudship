@@ -1,31 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, KeyRound, Loader2, Sparkles, TriangleAlert, Wand2 } from "lucide-react";
+import { ArrowLeft, KeyRound, Loader2, TriangleAlert, Wand2 } from "lucide-react";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { StylePicker } from "./StylePicker";
 import { DraftCard } from "./DraftCard";
 import { cn } from "@/lib/cn";
-import { generatePosts } from "@/lib/llm";
+import { explainError, generatePosts, type WritingError } from "@/lib/llm";
 import { buildPrompt } from "@/lib/prompt";
 import type { GenerationOptions, Length, Settings, Tone, WorkItem } from "@/lib/types";
 
 function Segmented<T extends string>({
+  label,
   value,
   onChange,
   options,
 }: {
+  label: string;
   value: T;
   onChange: (v: T) => void;
-  options: { value: T; label: string; hint?: string }[];
+  options: { value: T; label: string }[];
 }) {
   return (
-    <div className="flex bg-background">
+    <div role="group" aria-label={label} className="flex bg-background">
       {options.map((o) => (
         <button
           key={o.value}
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
             "cursor-pointer grow px-2 py-2.5 text-center text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]",
@@ -34,8 +37,7 @@ function Segmented<T extends string>({
               : "text-foreground hover:bg-surface-2",
           )}
         >
-          <span className="block">{o.label}</span>
-          {o.hint && <span className="block text-xs font-normal">{o.hint}</span>}
+          {o.label}
         </button>
       ))}
     </div>
@@ -54,8 +56,9 @@ function Toggle({
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        "cursor-pointer px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]",
+        "cursor-pointer px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]",
         active
           ? "bg-pick text-foreground"
           : "bg-background text-foreground hover:bg-surface-2",
@@ -64,18 +67,6 @@ function Toggle({
       {children}
     </button>
   );
-}
-
-function friendlyError(e: unknown): string {
-  const msg = e instanceof Error ? e.message : String(e);
-  if (/401|authentication|invalid x-api-key|incorrect api key/i.test(msg))
-    return "Your API key was rejected. Double-check it in Settings.";
-  // Check billing/quota BEFORE the generic 429 branch: OpenAI returns HTTP 429
-  // for out-of-credit errors too, where "wait and retry" would be wrong advice.
-  if (/insufficient|quota|billing|credit/i.test(msg))
-    return "The provider reported a billing or quota issue. Check your plan and credits.";
-  if (/429|rate.?limit/i.test(msg)) return "Rate limited by the provider. Wait a moment and retry.";
-  return `Generation failed: ${msg}`;
 }
 
 export function Generator({
@@ -95,15 +86,15 @@ export function Generator({
   hasKey: boolean;
   onOpenSettings: () => void;
 }) {
-  const [drafts, setDrafts] = useState<string[]>([]);
+  // Drafts remember the work they were written about, which may no longer be the one picked.
+  const [result, setResult] = useState<{ item: WorkItem; posts: string[] } | null>(null);
   const [generating, setGenerating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<WritingError | null>(null);
 
   const generate = async () => {
-    if (!selectedItem || !hasKey) return;
+    if (!selectedItem || !hasKey || generating) return;
     setGenerating(true);
     setError(null);
-    setDrafts([]);
     try {
       const { system, user } = buildPrompt(selectedItem, options, linkedInName);
       const posts = await generatePosts({
@@ -113,9 +104,9 @@ export function Generator({
         system,
         user,
       });
-      setDrafts(posts);
+      setResult({ item: selectedItem, posts });
     } catch (e) {
-      setError(friendlyError(e));
+      setError(explainError(e, settings.provider));
     } finally {
       setGenerating(false);
     }
@@ -148,6 +139,7 @@ export function Generator({
           <div className="space-y-1.5">
             <p className="label">Tone</p>
             <Segmented<Tone>
+              label="Tone"
               value={options.tone}
               onChange={(v) => updateOptions({ tone: v })}
               options={[
@@ -160,10 +152,11 @@ export function Generator({
           <div className="space-y-1.5">
             <p className="label">Length</p>
             <Segmented<Length>
+              label="Length"
               value={options.length}
               onChange={(v) => updateOptions({ length: v })}
               options={[
-                { value: "short", label: "Short", hint: "hook" },
+                { value: "short", label: "Short" },
                 { value: "medium", label: "Medium" },
                 { value: "long", label: "Long" },
               ]}
@@ -201,7 +194,9 @@ export function Generator({
           variant="primary"
           size="lg"
           className="w-full"
-          disabled={!selectedItem || !hasKey || generating}
+          disabled={!selectedItem || !hasKey}
+          // Not `disabled`: that would drop keyboard focus while the drafts are written.
+          aria-disabled={generating}
           onClick={generate}
         >
           {generating ? (
@@ -218,7 +213,7 @@ export function Generator({
         {!hasKey && (
           <button
             onClick={onOpenSettings}
-            className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded text-sm font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex w-full cursor-pointer items-center justify-center gap-1.5 py-2 text-sm font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <KeyRound className="h-3.5 w-3.5" /> Add your API key in Settings to generate
           </button>
@@ -226,14 +221,28 @@ export function Generator({
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 bg-danger-soft p-3 text-sm">
+        <div role="alert" className="flex items-start gap-2 bg-danger-soft p-3 text-sm">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-          <span className="text-muted">{error}</span>
+          <p>
+            {error.text}{" "}
+            {error.fixInSettings && (
+              <button
+                onClick={onOpenSettings}
+                className="cursor-pointer font-semibold text-accent underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Open Settings
+              </button>
+            )}
+          </p>
         </div>
       )}
 
+      <p role="status" className="sr-only">
+        {generating ? "Writing 3 drafts" : result ? `${result.posts.length} drafts ready` : ""}
+      </p>
+
       {/* Skeletons while the model writes */}
-      {generating && drafts.length === 0 && (
+      {generating && !result && (
         <div className="space-y-3 pt-1" aria-hidden>
           {[0, 1, 2].map((i) => (
             <div key={i} className="overflow-hidden bg-surface">
@@ -253,14 +262,14 @@ export function Generator({
       )}
 
       {/* Drafts */}
-      {drafts.length > 0 && (
+      {result && (
         <div className="space-y-3 pt-1">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-accent" />
-            <Badge tone="pick">{drafts.length} drafts ready</Badge>
+            <Badge tone="pick" className="shrink-0 whitespace-nowrap">{result.posts.length} drafts</Badge>
+            <p className="min-w-0 truncate text-sm font-semibold">About: {result.item.title}</p>
           </div>
-          {drafts.map((d, i) => (
-            <DraftCard key={i} text={d} index={i} />
+          {result.posts.map((post, i) => (
+            <DraftCard key={`${i}-${post}`} draft={post} index={i} />
           ))}
         </div>
       )}

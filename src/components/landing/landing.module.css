@@ -38,6 +38,7 @@
 @keyframes draft { from { opacity: 0; transform: translateY(10px); } }
 .result button { justify-self: start; margin-top: 8px; padding: 16px 26px; border: 0; background: var(--lime); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
 .result button:hover { background: #fff; }
+.page .result button:focus-visible { outline-color: #fff; }
 
 .how { padding: 150px var(--gutter) 0; }
 .how h2, .open h2, .faq h2, .demo h2 { font-size: clamp(38px, 5.4vw, 88px); font-weight: 800; letter-spacing: -0.05em; line-height: .92; }
@@ -71,7 +72,8 @@
 .switch span { display: block; width: .84em; height: .84em; border-radius: 50%; background: var(--ink); transition: transform .35s cubic-bezier(.3,1.3,.5,1), background-color .25s; }
 .switch[aria-checked="false"] span { transform: translateX(.6em); background: #fff; }
 .switch:hover span { scale: .97; }
-.page .humble .switch:focus-visible { outline: 6px solid #fff; outline-offset: -14px; }
+.page .humble .switch:focus-visible { outline: 6px solid var(--ink); outline-offset: -14px; }
+.page .humble .switch[aria-checked="false"]:focus-visible { outline-color: #fff; }
 
 .demo { padding: 150px var(--gutter); }
 .demo video { display: block; width: 100%; height: auto; margin-top: 56px; background: var(--cobalt); }
@@ -108,9 +110,10 @@
 .page .close { display: flex; flex-direction: column; justify-content: space-between; gap: 64px; padding: 36px calc(var(--gutter) - 8px); background: var(--cobalt); color: #fff; transition: background-color .2s; }
 .page .close:hover { background: var(--ink); text-decoration: none; }
 .close span { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
-.close strong { font-size: clamp(52px, 14.6vw, 280px); font-weight: 800; letter-spacing: -0.06em; line-height: .86; white-space: nowrap; }
+.close strong { font-size: clamp(40px, 14.6vw, 280px); font-weight: 800; letter-spacing: -0.06em; line-height: .86; white-space: nowrap; }
 .footer > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px 40px; padding: 28px calc(var(--gutter) - 8px); background: var(--surface); }
-.footer nav { display: flex; flex-wrap: wrap; gap: 8px 28px; font-weight: 600; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 0 28px; font-weight: 600; }
+.nav nav a, .nav .wordmark, .footer nav a { padding-block: 10px; }
 
 /* Entrances: CSS only, so nothing stays hidden without support. */
 @media (prefers-reduced-motion: no-preference) {
@@ -154,4 +157,5 @@
   .privacy dl div { grid-template-columns: 1fr; gap: 12px; padding: 24px 20px; }
   .privacy dd { font-size: 18px; }
 }
+@media (max-width: 360px) { .nav { gap: 12px; } .nav .button { padding-inline: 12px; } }
 @media (prefers-reduced-motion: reduce) { .draft { animation: none; } }

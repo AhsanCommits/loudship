@@ -74,7 +74,7 @@ export default async function LandingPage() {
             <li>
               <div>
                 <h3>Pick a tone and length</h3>
-                <p>Choose a writing style too, or keep your own voice. Each run gives you three drafts to compare.</p>
+                <p>Choose a writing style too. Your own Anthropic or OpenAI key writes three drafts to compare.</p>
               </div>
               <dl className={s.settings} data-ui aria-label="Example: post settings">
                 <div><dt>Tone</dt><dd><span>Professional</span><span data-on>Casual</span><span>Story</span></dd></div>

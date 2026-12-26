@@ -10,15 +10,15 @@
 
 <p align="center"><a href="https://loudship.vercel.app"><b>Try it at loudship.vercel.app</b></a>. The work and drafts in the demo are invented.</p>
 
-Loudship reads what you built on GitHub (merged PRs, releases, new projects, recent commits) and drafts LinkedIn posts in your voice. It's for developers who'd rather ship than self-promote: introverts, non-native English speakers, anyone who knows they should post but freezes on the empty box.
+Loudship reads what you built on GitHub (merged PRs, releases, new projects, recent commits) and drafts LinkedIn posts about it. It's for developers who'd rather ship than self-promote: introverts, non-native English speakers, anyone who knows they should post but freezes on the empty box.
 
 What it does:
 
 - Connect GitHub to pull your real work: merged PRs, releases, projects, and commits.
-- Connect LinkedIn (optional) so posts sound more like you. It only reads your profile. Loudship never posts for you.
+- Connect LinkedIn (optional) so drafts can use your name. It only reads your profile. Loudship never posts for you.
 - Bring your own AI key (Anthropic or OpenAI). The key stays in your browser and goes straight to the provider. Loudship's server never sees it.
-- Tune each post: tone, length, three variations per run, plus humble, emoji, and hashtag toggles.
-- Pick a writing style: your own voice, short and punchy, systems and frameworks, story-led, a practical list, or playful.
+- Tune each post: tone, length, three variations per run, plus humble, emoji, and hashtag toggles. Then edit any draft before you copy it.
+- Pick a writing style: plain and direct, short and punchy, systems and frameworks, story-led, a practical list, or playful.
 
 **Free and open source.** Loudship is free to use, with no paid plan, and the code is open for anyone to read and improve. Contributions are welcome (see [Contributing](#contributing)).
 

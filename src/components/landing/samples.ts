@@ -1,5 +1,5 @@
 /** Invented work and drafts for the landing page. No real project, person or company. */
-export const STYLES = ["Your voice", "Short and punchy", "Story-led"] as const;
+export const STYLES = ["Plain and direct", "Short and punchy", "Story-led"] as const;
 
 export const SAMPLES = [
   {

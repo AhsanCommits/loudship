@@ -69,7 +69,7 @@ export function Header({
             label={li?.connected ? liName ?? "LinkedIn" : "LinkedIn"}
             avatarSeed={li?.name ?? "linkedin"}
           />
-          <Button variant="outline" size="md" onClick={onOpenSettings}>
+          <Button variant="outline" size="md" onClick={onOpenSettings} aria-label={hasKey ? "Settings" : "Settings, AI key missing"}>
             <span className="relative">
               <SettingsIcon className="h-4 w-4" />
               <span

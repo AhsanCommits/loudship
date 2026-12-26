@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight, X } from "lucide-react";
 import { Header } from "@/components/Header";
 import { WorkFeed } from "@/components/WorkFeed";
 import { Generator } from "@/components/Generator";
 import { SettingsDialog } from "@/components/SettingsDialog";
-import { Button } from "@/components/ui/button";
 import { useGenerationOptions, useSettings } from "@/lib/store";
 import type { Connections, WorkItem } from "@/lib/types";
 
@@ -22,6 +21,13 @@ const ERRORS: Record<string, string> = {
   linkedin_state: "Your LinkedIn sign-in expired or failed a security check. Try connecting again.",
   linkedin_token: "LinkedIn didn't return an access token. Try connecting again.",
   linkedin_exchange: "Couldn't finish connecting to LinkedIn. Try again.",
+};
+
+/** Used when the check itself fails, so the page never waits forever. */
+const DISCONNECTED: Connections = {
+  github: { connected: false },
+  linkedin: { connected: false },
+  configured: { github: true, linkedin: false },
 };
 
 type Banner = { kind: "ok" | "err"; text: string } | null;
@@ -42,12 +48,14 @@ export default function Home() {
   const ghConnected = connections?.github.connected ?? false;
 
   const fetchConnections = useCallback(async () => {
+    let next = DISCONNECTED;
     try {
       const res = await fetch("/api/connections", { cache: "no-store" });
-      if (res.ok) setConnections((await res.json()) as Connections);
+      if (res.ok) next = (await res.json()) as Connections;
     } catch {
-      /* offline — leave connections null */
+      /* offline: show the Connect button, which explains itself when pressed */
     }
+    setConnections(next);
   }, []);
 
   const fetchActivity = useCallback(async () => {
@@ -99,7 +107,7 @@ export default function Home() {
         text:
           connected === "github"
             ? "GitHub connected. Pulling your shipped work now."
-            : "LinkedIn connected. Your posts will sound more like you.",
+            : "LinkedIn connected. Drafts can now use your name.",
       });
     } else if (error) {
       setBanner({ kind: "err", text: ERRORS[error] ?? "Something went wrong. Please try again." });
@@ -122,12 +130,19 @@ export default function Home() {
     }
   }, [ghConnected, fetchActivity]);
 
-  // Auto-dismiss the banner.
+  // Good news leaves by itself. A problem stays, so there is time to read it.
   useEffect(() => {
-    if (!banner) return;
+    if (banner?.kind !== "ok") return;
     const t = setTimeout(() => setBanner(null), 6000);
     return () => clearTimeout(t);
   }, [banner]);
+
+  const composerRef = useRef<HTMLDivElement>(null);
+  const selectWork = (item: WorkItem) => {
+    setSelected(item);
+    // On small screens the composer sits below the list, so bring it into view.
+    if (window.matchMedia("(max-width: 1023px)").matches) composerRef.current?.scrollIntoView();
+  };
 
   return (
     <>
@@ -138,71 +153,50 @@ export default function Home() {
       />
 
       {banner && (
-        <div className="mx-auto w-full max-w-6xl px-4 pt-3">
-          <div
-            className={
-              banner.kind === "ok"
-                ? "bg-pick px-4 py-3 text-sm font-semibold text-foreground"
-                : "bg-danger-soft px-4 py-3 text-sm font-semibold text-foreground"
-            }
-            role="status"
-          >
+        // Floats, so the page doesn't jump when it comes and goes.
+        <div className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-center gap-2 bg-foreground pl-4 text-sm font-semibold text-white">
+          <p role={banner.kind === "ok" ? "status" : "alert"} className="flex-1 py-3">
             {banner.text}
-          </div>
+          </p>
+          <button
+            onClick={() => setBanner(null)}
+            aria-label="Dismiss"
+            className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center hover:text-pick focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pick"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        {/* Hero */}
-        <section className="mb-8 max-w-2xl">
-          <h1 className="text-balance text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl">
-            Turn your shipped work into LinkedIn posts.
-          </h1>
-          <p className="mt-3 text-pretty text-base leading-relaxed sm:text-lg">
-            Loudship reads what you built on GitHub (merged PRs, releases, projects, commits) and
-            drafts posts in your voice. It&apos;s for developers who&apos;d rather ship than
-            self-promote. Your AI key stays in your browser, and nothing posts without you.
-          </p>
-        </section>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5">
+        {/* The landing page makes the pitch. Here the work comes first. */}
+        <h1 className="mb-5 text-balance text-3xl font-extrabold leading-none tracking-[-0.04em]">
+          Turn your shipped work into LinkedIn posts
+        </h1>
 
         {/* Workspace */}
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           {/* Left: shipped work */}
           <div className="lg:sticky lg:top-[5.5rem] lg:h-[calc(100vh-7rem)]">
             <div className="flex h-full flex-col bg-surface p-4">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="sr-only">Your shipped work</span>
-                {ghConnected && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={fetchActivity}
-                    disabled={loadingItems}
-                    className="ml-auto"
-                  >
-                    <RefreshCw className={loadingItems ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
-                    Refresh
-                  </Button>
-                )}
-              </div>
-              <div className="min-h-0 flex-1">
+              <div className="h-[28rem] min-h-0 lg:h-auto lg:flex-1">
                 <WorkFeed
                   items={items}
-                  loading={loadingItems}
+                  loading={connections === null || loadingItems}
                   error={itemsError}
-                  connected={ghConnected}
-                  // Unknown until loaded: assume yes, so visitors never see "isn't set up" by mistake.
+                  connected={connections === null || ghConnected}
                   configured={connections?.configured.github ?? true}
                   installUrl={connections?.github.installUrl}
                   selectedId={selected?.id ?? null}
-                  onSelect={setSelected}
+                  onSelect={selectWork}
+                  onRefresh={fetchActivity}
                 />
               </div>
             </div>
           </div>
 
           {/* Right: composer */}
-          <div>
+          <div ref={composerRef} className="scroll-mt-20">
             <Generator
               selectedItem={selected}
               settings={settings}
@@ -223,7 +217,7 @@ export default function Home() {
             href="https://www.linkedin.com/feed/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-muted transition-colors hover:text-foreground"
+            className="inline-flex items-center gap-1 py-3 text-muted transition-colors hover:text-foreground"
           >
             Open LinkedIn <ArrowRight className="h-3 w-3" />
           </a>

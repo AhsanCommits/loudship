@@ -48,12 +48,12 @@ export function Avatar({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={label ?? ""} className="h-full w-full object-cover" />
       ) : (
-        <span
-          className="font-semibold text-white"
-          style={{ fontSize: size * 0.38 }}
-        >
-          {text}
-        </span>
+        // Initials would be unreadable in the smallest size, where the name sits beside it.
+        size >= 24 && (
+          <span className="font-semibold text-white" style={{ fontSize: size * 0.38 }}>
+            {text}
+          </span>
+        )
       )}
     </div>
   );

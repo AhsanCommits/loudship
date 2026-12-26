@@ -24,7 +24,7 @@ export async function GET() {
   } catch (e) {
     log("error", "github_activity_failed", { reason: errorKind(e), ms: Date.now() - started });
     return NextResponse.json(
-      { error: "github_error", message: "Couldn't load your GitHub activity. Please reconnect." },
+      { error: "github_error", message: "Couldn't load your GitHub work. Refresh, or connect again." },
       { status: 502 },
     );
   }

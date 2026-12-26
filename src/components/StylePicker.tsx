@@ -10,14 +10,14 @@ export function StylePicker({
   onChange: (id: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <div role="group" aria-label="Writing style" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {WRITING_STYLES.map((c) => {
         const selected = c.id === value;
         return (
           <button
             key={c.id}
             onClick={() => onChange(c.id)}
-            title={c.blurb}
+            aria-pressed={selected}
             className={cn(
               "relative flex cursor-pointer flex-col gap-2 p-3 text-left transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
               selected
