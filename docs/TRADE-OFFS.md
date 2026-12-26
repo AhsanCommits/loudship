@@ -17,7 +17,7 @@ Longer reasons for some of these are in [`decisions/`](decisions/).
 
 ## What breaks first
 
-1. **Loading time.** The parts of the feed load one after another. One real account took about 5 seconds.
+1. **Loading time.** Each load asks GitHub again. One real account takes about 1.6 seconds, down from 3.4 when the parts loaded one after another.
 2. **GitHub's limits.** One load makes up to 20 requests. Someone who refreshes a lot will reach GitHub's hourly limit, and the feed will quietly come back shorter.
 3. **AI model names.** They're a fixed list in `src/lib/llm.ts`, so they go out of date.
 4. **Sign-in on preview sites.** GitHub always returns people to the main site, so previews can't test it.
@@ -26,7 +26,6 @@ More visitors aren't a problem in themselves. The server keeps nothing between r
 
 ## What I'd change next
 
-- Load the parts of the feed at the same time. It's the biggest gain for the least work.
-- Say on the page when part of the feed is missing, not only in the log.
+- Say on the page when part of the feed is missing, not only in the log ([#16](https://github.com/AhsanCommits/loudship/issues/16)).
 - Add a content security policy, which limits what a malicious script could do with the key.
-- Keep recent drafts in the browser, so closing the page doesn't lose them.
+- Keep recent drafts and edits in the browser, so closing the page doesn't lose them.
