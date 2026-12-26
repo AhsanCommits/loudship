@@ -135,3 +135,7 @@ src/
 ## Contributing
 
 Issues and pull requests are welcome. For anything bigger than a small fix, open an issue first so we can agree on the approach. Run `npm run lint` before you open a pull request.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
