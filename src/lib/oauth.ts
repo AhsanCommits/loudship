@@ -9,7 +9,8 @@ import type { NextResponse } from "next/server";
  */
 
 export const COOKIES = {
-  ghToken: "ls_gh_token",
+  // Renamed when the GitHub App replaced the OAuth app, so old write-capable tokens go unused.
+  ghToken: "ls_gh_app_token",
   ghUser: "ls_gh_user",
   liToken: "ls_li_token",
   liProfile: "ls_li_profile",
@@ -18,7 +19,6 @@ export const COOKIES = {
 } as const;
 
 export const SCOPES = {
-  github: "read:user repo",
   linkedin: "openid profile email",
 } as const;
 
@@ -26,6 +26,7 @@ export function env() {
   return {
     githubClientId: process.env.GITHUB_CLIENT_ID ?? "",
     githubClientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
+    githubAppSlug: process.env.GITHUB_APP_SLUG ?? "",
     linkedinClientId: process.env.LINKEDIN_CLIENT_ID ?? "",
     linkedinClientSecret: process.env.LINKEDIN_CLIENT_SECRET ?? "",
   };

@@ -47,16 +47,24 @@ Both connectors are optional. Set up whichever you want. The callback URLs below
 
 ### GitHub
 
-1. Open GitHub Settings, then Developer settings, then OAuth Apps, then New OAuth App (<https://github.com/settings/developers>).
+Loudship uses a GitHub App, not an OAuth app, because only a GitHub App can be limited to reading.
+
+1. Open <https://github.com/settings/apps/new>.
 2. Set:
    - Homepage URL: `http://localhost:3000`
-   - Authorization callback URL: `http://localhost:3000/api/auth/github/callback`
-3. Copy the Client ID and generate a Client secret into `.env.local`:
+   - Callback URL: `http://localhost:3000/api/auth/github/callback`
+   - Expire user authorization tokens: on
+   - Webhook, Active: off
+   - Repository permissions: Contents, Pull requests and Metadata, all **Read-only**
+   - Where can this GitHub App be installed: Any account
+3. Copy the Client ID, generate a Client secret, and take the slug from the app's public page (`github.com/apps/<slug>`). Put them in `.env.local`:
    ```
+   GITHUB_APP_SLUG=...
    GITHUB_CLIENT_ID=...
    GITHUB_CLIENT_SECRET=...
    ```
-   Requested scopes: `read:user repo`.
+
+Signing in is enough for public work. For private work, each person installs the app and picks the repos it may read.
 
 ### LinkedIn
 
@@ -77,7 +85,7 @@ After editing `.env.local`, restart `npm run dev`.
 You register the OAuth apps once; your users just click Connect. To deploy:
 
 1. Push the repo and import it on Vercel.
-2. Set the OAuth env vars in the Vercel project (Settings, then Environment Variables): `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`. The AI key is not set here; each user enters their own in the app.
+2. Set the OAuth env vars in the Vercel project (Settings, then Environment Variables): `GITHUB_APP_SLUG`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`. The AI key is not set here; each user enters their own in the app.
 3. Add the production callback URLs to the GitHub and LinkedIn apps:
    - `https://<your-domain>/api/auth/github/callback`
    - `https://<your-domain>/api/auth/linkedin/callback`
@@ -92,7 +100,7 @@ GitHub and LinkedIn access tokens are stored in `httpOnly` cookies on your own m
 
 There's no database. This is a single-user local app. The auth layer is structured so you could later swap it for Auth.js plus a database to make it multi-user without touching the UI, but that isn't part of this build.
 
-LinkedIn access is read-only. Loudship drafts; you copy and post. It never publishes anything for you.
+GitHub access is read-only: public work, plus the private repos you pick. A sign-in lasts 8 hours. LinkedIn access is read-only too. Loudship drafts; you copy and post. It never publishes anything for you.
 
 ## Scripts
 

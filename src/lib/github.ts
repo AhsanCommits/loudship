@@ -82,7 +82,7 @@ export async function getActivity(token: string): Promise<WorkItem[]> {
   const login = user.login;
   const items: WorkItem[] = [];
 
-  // 1) Merged pull requests (the core "I shipped X" — includes private repos).
+  // 1) Merged pull requests (the core "I shipped X" — includes private repos the user picked).
   try {
     const q = encodeURIComponent(`is:pr is:merged author:${login}`);
     const search = await gh<SearchResp>(
@@ -166,8 +166,8 @@ export async function getActivity(token: string): Promise<WorkItem[]> {
   }
 
   // 4) Recent commit activity — list commits the user authored on their most
-  //    recently pushed repos. Uses the granted `repo` scope, so PRIVATE repos
-  //    count too (the old public-events source missed private contributions).
+  //    recently pushed repos. Private repos count only where the user installed
+  //    the GitHub App.
   try {
     const since = new Date(Date.now() - 1000 * 60 * 60 * 24 * 60).toISOString(); // last 60 days
     const commitLists = await Promise.all(
