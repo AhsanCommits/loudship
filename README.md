@@ -2,6 +2,8 @@
 
 **Turn your shipped work into LinkedIn posts.**
 
+[![CI](https://github.com/AhsanCommits/loudship/actions/workflows/ci.yml/badge.svg)](https://github.com/AhsanCommits/loudship/actions/workflows/ci.yml)
+
 <p align="center">
   <a href="https://loudship.vercel.app"><img src="loudship.png" alt="Loudship — turn your shipped GitHub work into LinkedIn post drafts" width="900"></a>
 </p>
@@ -102,6 +104,8 @@ The scripts call the Next.js binary directly instead of relying on `node_modules
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | Check the types |
+| `npm test` | Run the tests |
 
 On such drives, install with `npm install --no-bin-links`.
 
@@ -134,7 +138,7 @@ src/
 
 ## Contributing
 
-Issues and pull requests are welcome. For anything bigger than a small fix, open an issue first so we can agree on the approach. Run `npm run lint` before you open a pull request.
+Issues and pull requests are welcome. For anything bigger than a small fix, open an issue first so we can agree on the approach. Run `npm run lint`, `npm run typecheck` and `npm test` before you open a pull request.
 
 ## License
 
