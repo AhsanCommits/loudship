@@ -22,6 +22,15 @@ What it does:
 
 **Free and open source.** Loudship is free to use, with no paid plan, and the code is open for anyone to read and improve. Contributions are welcome (see [Contributing](#contributing)).
 
+## Start here
+
+New to the code? Read these in order. It takes about ten minutes.
+
+1. [Architecture](docs/ARCHITECTURE.md): the parts, what talks to what, and what is kept where.
+2. [Flows](docs/FLOWS.md): signing in, loading work and writing drafts, step by step.
+3. [Trade-offs](docs/TRADE-OFFS.md): what was chosen, what it cost, and what breaks first.
+4. [Decisions](docs/decisions/): short notes on single choices.
+
 ## Quick start
 
 ```bash
