@@ -35,20 +35,23 @@ export async function GET(req: Request) {
         redirect_uri: callbackUrl(req, "github"),
       }),
     });
-    const tokenJson = (await tokenRes.json()) as { access_token?: string };
+    const tokenJson = (await tokenRes.json()) as { access_token?: string; expires_in?: number };
     const accessToken = tokenJson.access_token;
     if (!accessToken) return fail("github_token");
 
     const user = await getUser(accessToken);
 
     const res = NextResponse.redirect(new URL("/?connected=github", req.url));
-    setCookie(res, req, COOKIES.ghToken, accessToken);
+    // shortcut: no refresh token, so people reconnect (one click) when GitHub's 8 hours are up;
+    // store the refresh token if that proves annoying.
+    const maxAge = tokenJson.expires_in;
+    setCookie(res, req, COOKIES.ghToken, accessToken, { maxAge });
     setCookie(
       res,
       req,
       COOKIES.ghUser,
       JSON.stringify({ login: user.login, name: user.name, avatarUrl: user.avatar_url }),
-      { httpOnly: false },
+      { httpOnly: false, maxAge },
     );
     clearCookie(res, COOKIES.stateGithub);
     return res;

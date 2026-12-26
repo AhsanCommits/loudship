@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { COOKIES, SCOPES, callbackUrl, env, isConfigured, randomState, setCookie } from "@/lib/oauth";
+import { COOKIES, callbackUrl, env, isConfigured, randomState, setCookie } from "@/lib/oauth";
 
 export const runtime = "nodejs";
 
@@ -9,10 +9,10 @@ export async function GET(req: Request) {
   }
 
   const state = randomState();
+  // No `scope`: a GitHub App's access is fixed by its read-only permissions.
   const params = new URLSearchParams({
     client_id: env().githubClientId,
     redirect_uri: callbackUrl(req, "github"),
-    scope: SCOPES.github,
     state,
     allow_signup: "false",
   });
