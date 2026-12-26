@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { Schibsted_Grotesk } from "next/font/google";
 import { Composer } from "@/components/landing/Composer";
 import { HumbleMode } from "@/components/landing/HumbleMode";
 import s from "@/components/landing/landing.module.css";
-
-const font = Schibsted_Grotesk({ subsets: ["latin"] });
 
 const REPO = "https://github.com/AhsanCommits/loudship";
 
@@ -36,7 +33,7 @@ export default async function LandingPage() {
   const stars = await getStars();
 
   return (
-    <div className={`${font.className} ${s.page}`} data-landing>
+    <div className={s.page}>
       <header className={s.nav}>
         <Link href="/" className={s.wordmark}>Loudship</Link>
         <nav aria-label="Main">

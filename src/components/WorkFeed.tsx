@@ -57,8 +57,7 @@ export function WorkFeed({
     <div className="flex h-full flex-col">
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <p className="label">From your GitHub</p>
-          <h2 className="text-base font-semibold">Your shipped work</h2>
+          <h2 className="text-2xl font-extrabold tracking-[-0.04em]">Your shipped work</h2>
         </div>
         {connected && items.length > 0 && (
           <Badge tone="neutral">{items.length} items</Badge>
@@ -67,8 +66,8 @@ export function WorkFeed({
 
       <div className="scroll-thin -mr-1 flex-1 space-y-2 overflow-y-auto pr-1">
         {!connected ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-surface/40 px-6 py-10 text-center">
-            <div className="grid h-12 w-12 place-items-center rounded-xl bg-surface-2 text-muted">
+          <div className="flex flex-col items-center gap-3 bg-background px-6 py-10 text-center">
+            <div className="text-foreground">
               <Github className="h-6 w-6" />
             </div>
             <div>
@@ -81,7 +80,7 @@ export function WorkFeed({
             {configured ? (
               <a
                 href="/api/auth/github"
-                className={cn(buttonVariants({ variant: "signal", size: "md" }), "mt-1")}
+                className={cn(buttonVariants({ variant: "primary", size: "md" }), "mt-1")}
               >
                 <Github className="h-4 w-4" /> Connect GitHub
               </a>
@@ -94,16 +93,16 @@ export function WorkFeed({
         ) : loading ? (
           <div className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-[68px] animate-pulse rounded-xl border border-line bg-surface/50" />
+              <div key={i} className="h-[68px] animate-pulse bg-background" />
             ))}
           </div>
         ) : error ? (
-          <div className="flex items-start gap-2 rounded-xl border border-signal-2/30 bg-signal-soft/40 p-4 text-sm">
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-signal-2" />
+          <div className="flex items-start gap-2 bg-danger-soft p-4 text-sm">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
             <span className="text-muted">Couldn&apos;t load activity: {error}</span>
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-line bg-surface/40 px-6 py-10 text-center text-sm text-faint">
+          <div className="bg-background px-6 py-10 text-center text-sm text-faint">
             No recent activity found. Merge a PR or ship a release, then refresh.
           </div>
         ) : (
@@ -115,26 +114,26 @@ export function WorkFeed({
                 key={item.id}
                 onClick={() => onSelect(item)}
                 className={cn(
-                  "group w-full cursor-pointer rounded-xl border p-3 text-left transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60",
+                  "group w-full cursor-pointer p-3 text-left transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                   selected
-                    ? "border-signal/50 bg-signal-soft/60"
-                    : "border-line bg-surface/50 hover:border-line hover:bg-surface-2",
+                    ? "bg-pick"
+                    : "bg-background hover:bg-surface-2",
                 )}
               >
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
-                      "grid h-7 w-7 shrink-0 place-items-center rounded-lg",
-                      selected ? "bg-signal/20 text-signal" : "bg-surface-2 text-muted",
+                      "shrink-0",
+                      selected ? "text-foreground" : "text-muted",
                     )}
                   >
                     {meta.icon}
                   </span>
-                  <Badge tone={selected ? "signal" : "neutral"}>{meta.label}</Badge>
-                  <span className="ml-auto text-xs text-faint">{timeAgo(item.date)}</span>
+                  <Badge tone={selected ? "ink" : "neutral"}>{meta.label}</Badge>
+                  <span className={cn("ml-auto text-[0.8125rem]", selected ? "text-foreground" : "text-faint")}>{timeAgo(item.date)}</span>
                 </div>
-                <p className="mt-2 line-clamp-1 text-sm font-medium">{item.title}</p>
-                <p className="mt-0.5 line-clamp-1 text-xs text-faint">
+                <p className="mt-2 line-clamp-1 text-[1.0625rem] font-bold tracking-tight">{item.title}</p>
+                <p className={cn("mt-0.5 line-clamp-1 text-[0.8125rem]", selected ? "text-foreground" : "text-faint")}>
                   {item.repo}
                   {item.meta ? ` · ${item.meta}` : ""}
                 </p>
@@ -151,7 +150,7 @@ export function WorkFeed({
             href={installUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded text-muted underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+            className="rounded text-muted underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Choose repos on GitHub
           </a>{" "}

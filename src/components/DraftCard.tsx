@@ -33,15 +33,15 @@ export function DraftCard({ text, index }: { text: string; index: number }) {
 
   return (
     <Card className="rise overflow-hidden">
-      <div className="flex items-center justify-between border-b border-line/70 px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
         <span className="label">Draft {index + 1}</span>
         <span className="text-xs text-faint">{text.length} chars</span>
       </div>
-      <p className="whitespace-pre-wrap px-4 py-4 text-sm leading-relaxed text-foreground/95">
+      <p className="whitespace-pre-wrap px-4 py-4 text-base leading-relaxed text-foreground">
         {text}
       </p>
-      <div className="flex items-center gap-2 border-t border-line/70 px-4 py-3">
-        <Button variant={copied ? "subtle" : "signal"} size="sm" onClick={copy}>
+      <div className="flex items-center gap-2 border-t border-line px-4 py-3">
+        <Button variant={copied ? "subtle" : "primary"} size="sm" onClick={copy}>
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           {copied ? "Copied" : "Copy"}
         </Button>
@@ -49,7 +49,7 @@ export function DraftCard({ text, index }: { text: string; index: number }) {
           <ExternalLink className="h-3.5 w-3.5" /> Copy &amp; open LinkedIn
         </Button>
         {failed && (
-          <span role="alert" className="text-xs text-signal-2">
+          <span role="alert" className="text-xs text-danger">
             Copy failed. Select the text above and copy it yourself.
           </span>
         )}

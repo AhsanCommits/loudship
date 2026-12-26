@@ -12,7 +12,7 @@
 
 **What we gave up**
 - Real generated drafts on the page. They would need a key, cost money and vary in quality.
-- One look for the page and the app. The app keeps its dark theme for now.
+- One look for the page and the app, at first. Decision 5 changed that.
 
 **Details worth knowing**
 - The star count shows from 10 stars, refreshed hourly. The page works if GitHub doesn't answer.
