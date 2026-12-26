@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Composer } from "@/components/landing/Composer";
 import { HumbleMode } from "@/components/landing/HumbleMode";
@@ -10,6 +11,7 @@ const FAQ = [
   { q: "Where does my AI key go?", a: "It's saved in this browser and sent straight to the AI provider you pick. It never reaches Loudship's server, and you can clear it in Settings." },
   { q: "What passes through Loudship's server?", a: "Your GitHub activity, on its way to your browser. There's no database, so it isn't kept. The piece of work you pick then goes to your AI provider to write the drafts." },
   { q: "Can it see my private work?", a: "Only in the repos you choose on GitHub. It reads titles, descriptions, release notes and commit messages, not your files." },
+  { q: "Why does GitHub say \"Act on your behalf\"?", a: "GitHub shows that line for every app that signs you in this way. Loudship only has read permission, so it can't change your repos or post anything as you." },
   { q: "Will it post to LinkedIn for me?", a: "No. You copy a draft, change what you like, and post it yourself." },
   { q: "Can I run it myself?", a: "Yes. It's MIT licensed, and the README takes you from clone to running app." },
 ];
@@ -90,6 +92,33 @@ export default async function LandingPage() {
               </div>
             </li>
           </ol>
+        </section>
+
+        <section id="demo" className={s.demo}>
+          <h2>See the real app</h2>
+          <video
+            controls
+            muted
+            playsInline
+            preload="none"
+            poster="/demo/poster.jpg"
+            width={1920}
+            height={1080}
+            aria-label="Silent 23-second demo. Pick a merged pull request, choose a tone and a writing style, get three drafts, and copy one."
+          >
+            <source src="/demo/loudship.mp4" type="video/mp4" />
+          </video>
+          <div>
+            <figure>
+              <Image src="/demo/drafts.png" alt="The app with a merged pull request selected and the drafts written for it." width={2560} height={1600} sizes="(max-width: 900px) 100vw, 58vw" />
+              <figcaption>Your shipped work on the left, drafts on the right.</figcaption>
+            </figure>
+            <figure>
+              <Image src="/demo/settings.png" alt="The settings dialog, with the AI key hidden and a note that it stays in the browser." width={2560} height={1600} sizes="(max-width: 900px) 100vw, 42vw" />
+              <figcaption>Your AI key is saved in your browser only.</figcaption>
+            </figure>
+          </div>
+          <p>The work and drafts shown here are invented.</p>
         </section>
 
         <HumbleMode />

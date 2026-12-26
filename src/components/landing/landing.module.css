@@ -40,7 +40,7 @@
 .result button:hover { background: #fff; }
 
 .how { padding: 150px var(--gutter) 0; }
-.how h2, .open h2, .faq h2 { font-size: clamp(38px, 5.4vw, 88px); font-weight: 800; letter-spacing: -0.05em; line-height: .92; }
+.how h2, .open h2, .faq h2, .demo h2 { font-size: clamp(38px, 5.4vw, 88px); font-weight: 800; letter-spacing: -0.05em; line-height: .92; }
 .how ol { list-style: none; margin: 56px calc(var(--gutter) * -1) 0; padding: 0; }
 .how ol > li { display: grid; grid-template-columns: 5fr 7fr; gap: 32px; align-items: center; min-height: 520px; padding: 56px var(--gutter); background: var(--surface); }
 .how ol > li:nth-child(2) { background: var(--lime); }
@@ -72,6 +72,14 @@
 .switch[aria-checked="false"] span { transform: translateX(.6em); background: #fff; }
 .switch:hover span { scale: .97; }
 .page .humble .switch:focus-visible { outline: 6px solid #fff; outline-offset: -14px; }
+
+.demo { padding: 150px var(--gutter); }
+.demo video { display: block; width: 100%; height: auto; margin-top: 56px; background: var(--cobalt); }
+.demo > div { display: grid; grid-template-columns: 7fr 5fr; gap: 8px; margin-top: 8px; }
+.demo figure { margin: 0; display: grid; grid-template-rows: 1fr auto; background: var(--surface); }
+.demo img { width: 100%; height: 100%; object-fit: cover; }
+.demo figcaption { padding: 18px 20px; font-weight: 600; }
+.demo > p { margin-top: 16px; }
 
 .privacy { padding: 150px var(--gutter); }
 .privacy h2 { max-width: 14ch; font-size: clamp(38px, 5.4vw, 88px); font-weight: 800; letter-spacing: -0.05em; line-height: .92; }
@@ -110,7 +118,7 @@
   .hero h1, .lead { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
   .lead { animation-delay: .08s; }
   @supports (animation-timeline: view()) {
-    .how h2, .how h3, .how h3 + p, .repos li, .settings div, .copied, .humble h2, .humbleNote, .switch, .privacy h2, .privacy dl div, .open h2, .open > div, .faq h2, .faq details, .close span, .close strong { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .how h2, .demo h2, .demo figure, .how h3, .how h3 + p, .repos li, .settings div, .copied, .humble h2, .humbleNote, .switch, .privacy h2, .privacy dl div, .open h2, .open > div, .faq h2, .faq details, .close span, .close strong { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
@@ -127,6 +135,9 @@
   .work span { font-size: 18px; }
   .draft { padding: 22px; font-size: 18px; }
   .how { padding-top: 96px; }
+  .demo { padding-block: 88px; }
+  .demo video { margin-top: 32px; }
+  .demo > div { grid-template-columns: 1fr; }
   .how ol > li { grid-template-columns: 1fr; min-height: 0; padding-block: 56px; }
   .how h3 + p { font-size: 18px; margin-top: 14px; }
   .repos li { padding: 18px; }
