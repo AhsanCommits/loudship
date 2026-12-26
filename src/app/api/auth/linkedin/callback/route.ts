@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   const savedState = c.get(COOKIES.stateLinkedin)?.value;
 
   const fail = (reason: string) =>
-    NextResponse.redirect(new URL(`/?error=${reason}`, req.url));
+    NextResponse.redirect(new URL(`/app?error=${reason}`, req.url));
 
   if (!code || !state || state !== savedState) return fail("linkedin_state");
 
@@ -44,7 +44,7 @@ export async function GET(req: Request) {
       picture?: string;
     };
 
-    const res = NextResponse.redirect(new URL("/?connected=linkedin", req.url));
+    const res = NextResponse.redirect(new URL("/app?connected=linkedin", req.url));
     setCookie(res, req, COOKIES.liToken, accessToken);
     setCookie(
       res,

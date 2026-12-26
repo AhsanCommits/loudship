@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Github, Linkedin, Settings as SettingsIcon } from "lucide-react";
 import { Logo } from "./Logo";
 import { Avatar } from "./Avatar";
@@ -52,7 +53,9 @@ export function Header({
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Logo />
+        <Link href="/" aria-label="Loudship home" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60">
+          <Logo />
+        </Link>
         <div className="flex items-center gap-2">
           <Chip
             icon={<Github className="h-3.5 w-3.5" />}

@@ -1,246 +1,146 @@
-"use client";
+import Link from "next/link";
+import { Schibsted_Grotesk } from "next/font/google";
+import { Composer } from "@/components/landing/Composer";
+import { HumbleMode } from "@/components/landing/HumbleMode";
+import s from "@/components/landing/landing.module.css";
 
-import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, RefreshCw } from "lucide-react";
-import { Header } from "@/components/Header";
-import { WorkFeed } from "@/components/WorkFeed";
-import { Generator } from "@/components/Generator";
-import { SettingsDialog } from "@/components/SettingsDialog";
-import { Button } from "@/components/ui/button";
-import { useGenerationOptions, useSettings } from "@/lib/store";
-import type { Connections, WorkItem } from "@/lib/types";
+const font = Schibsted_Grotesk({ subsets: ["latin"] });
 
-/** Human-readable copy for the codes the OAuth routes redirect back with. */
-const ERRORS: Record<string, string> = {
-  github_not_configured:
-    "GitHub isn't set up yet. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET (see the README).",
-  linkedin_not_configured:
-    "LinkedIn isn't set up yet. Add LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET (see the README).",
-  github_state: "Your GitHub sign-in expired or failed a security check. Try connecting again.",
-  github_token: "GitHub didn't return an access token. Try connecting again.",
-  github_exchange: "Couldn't finish connecting to GitHub. Try again.",
-  linkedin_state: "Your LinkedIn sign-in expired or failed a security check. Try connecting again.",
-  linkedin_token: "LinkedIn didn't return an access token. Try connecting again.",
-  linkedin_exchange: "Couldn't finish connecting to LinkedIn. Try again.",
-};
+const REPO = "https://github.com/AhsanCommits/loudship";
 
-type Banner = { kind: "ok" | "err"; text: string } | null;
+const FAQ = [
+  { q: "What does it cost?", a: "Loudship is free. You bring your own AI key, so the only cost is what Anthropic or OpenAI charges you for the drafts." },
+  { q: "Where does my AI key go?", a: "It's saved in this browser and sent straight to the AI provider you pick. It never reaches Loudship's server, and you can clear it in Settings." },
+  { q: "What passes through Loudship's server?", a: "Your GitHub activity, on its way to your browser. There's no database, so it isn't kept. The piece of work you pick then goes to your AI provider to write the drafts." },
+  { q: "Can it see my private work?", a: "Only in the repos you choose on GitHub. It reads titles, descriptions, release notes and commit messages, not your files." },
+  { q: "Will it post to LinkedIn for me?", a: "No. You copy a draft, change what you like, and post it yourself." },
+  { q: "Can I run it myself?", a: "Yes. It's MIT licensed, and the README takes you from clone to running app." },
+];
 
-export default function Home() {
-  const { value: settings, update: updateSettings } = useSettings();
-  const { value: options, update: updateOptions } = useGenerationOptions();
+/** Shown from 10 stars up; refreshed hourly. The page works without it. */
+async function getStars(): Promise<number | null> {
+  try {
+    const res = await fetch("https://api.github.com/repos/AhsanCommits/loudship", {
+      headers: { "User-Agent": "loudship" },
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return null;
+    const { stargazers_count: stars } = (await res.json()) as { stargazers_count?: number };
+    return stars && stars >= 10 ? stars : null;
+  } catch {
+    return null;
+  }
+}
 
-  const [connections, setConnections] = useState<Connections | null>(null);
-  const [items, setItems] = useState<WorkItem[]>([]);
-  const [loadingItems, setLoadingItems] = useState(false);
-  const [itemsError, setItemsError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<WorkItem | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [banner, setBanner] = useState<Banner>(null);
-
-  const hasKey = Boolean(settings.keys[settings.provider]?.trim());
-  const ghConnected = connections?.github.connected ?? false;
-
-  const fetchConnections = useCallback(async () => {
-    try {
-      const res = await fetch("/api/connections", { cache: "no-store" });
-      if (res.ok) setConnections((await res.json()) as Connections);
-    } catch {
-      /* offline — leave connections null */
-    }
-  }, []);
-
-  const fetchActivity = useCallback(async () => {
-    setLoadingItems(true);
-    setItemsError(null);
-    try {
-      const res = await fetch("/api/github/activity", { cache: "no-store" });
-      const data = (await res.json()) as
-        | { items: WorkItem[] }
-        | { error: string; message?: string };
-      if (!res.ok || "error" in data) {
-        const msg = "message" in data && data.message ? data.message : "Please reconnect GitHub.";
-        setItemsError(msg);
-        setItems([]);
-      } else {
-        setItems(data.items);
-        // Keep the current selection if it still exists (refresh its object
-        // reference to the latest data); otherwise fall back to the newest item.
-        setSelected((prev) => {
-          if (prev) {
-            const match = data.items.find((i) => i.id === prev.id);
-            if (match) return match;
-          }
-          return data.items[0] ?? null;
-        });
-      }
-    } catch (e) {
-      setItemsError(e instanceof Error ? e.message : "Network error");
-      setItems([]);
-    } finally {
-      setLoadingItems(false);
-    }
-  }, []);
-
-  // Initial load + handle OAuth redirect (?connected / ?error).
-  useEffect(() => {
-    // Fetch-on-mount: synchronizes UI with the backend's connection state. The
-    // setState happens after `await`, which the lint rule can't see across.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchConnections();
-
-    const params = new URLSearchParams(window.location.search);
-    const connected = params.get("connected");
-    const error = params.get("error");
-
-    if (connected) {
-      setBanner({
-        kind: "ok",
-        text:
-          connected === "github"
-            ? "GitHub connected. Pulling your shipped work now."
-            : "LinkedIn connected. Your posts will sound more like you.",
-      });
-    } else if (error) {
-      setBanner({ kind: "err", text: ERRORS[error] ?? "Something went wrong. Please try again." });
-      if (error.endsWith("not_configured")) setSettingsOpen(true);
-    }
-
-    if (connected || error) {
-      window.history.replaceState({}, "", window.location.pathname);
-    }
-  }, [fetchConnections]);
-
-  // Pull activity whenever GitHub becomes connected; clear it on disconnect.
-  useEffect(() => {
-    // Data-fetch effect synchronizing the feed with the GitHub connection.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (ghConnected) fetchActivity();
-    else {
-      setItems([]);
-      setSelected(null);
-    }
-  }, [ghConnected, fetchActivity]);
-
-  // Auto-dismiss the banner.
-  useEffect(() => {
-    if (!banner) return;
-    const t = setTimeout(() => setBanner(null), 6000);
-    return () => clearTimeout(t);
-  }, [banner]);
+export default async function LandingPage() {
+  const stars = await getStars();
 
   return (
-    <>
-      <Header
-        connections={connections}
-        hasKey={hasKey}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
+    <div className={`${font.className} ${s.page}`} data-landing>
+      <header className={s.nav}>
+        <Link href="/" className={s.wordmark}>Loudship</Link>
+        <nav aria-label="Main">
+          <a href="#how" className={s.wide}>How it works</a>
+          <a href="#privacy" className={s.wide}>Privacy</a>
+          <a href="#questions" className={s.wide}>Questions</a>
+          <a href={REPO}>GitHub{stars !== null && ` (${stars.toLocaleString("en")} stars)`}</a>
+        </nav>
+        <Link href="/app" className={s.button}>Try it free</Link>
+      </header>
 
-      {banner && (
-        <div className="mx-auto w-full max-w-6xl px-4 pt-3">
-          <div
-            className={
-              banner.kind === "ok"
-                ? "rounded-xl border border-teal/30 bg-teal-soft px-4 py-2.5 text-sm text-foreground"
-                : "rounded-xl border border-signal-2/30 bg-signal-soft px-4 py-2.5 text-sm text-foreground"
-            }
-            role="status"
-          >
-            {banner.text}
+      <main>
+        <section className={s.hero}>
+          <h1>You merged it. Here&apos;s the post.</h1>
+          <div className={s.lead}>
+            <p>Loudship reads your work on GitHub and drafts the LinkedIn post. Free and open source. Try it on this sample work.</p>
+            <Link href="/app" className={s.button}>Use my own work</Link>
           </div>
-        </div>
-      )}
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        {/* Hero */}
-        <section className="mb-8 max-w-2xl">
-          <p className="label mb-2 flex items-center gap-1.5">
-            <span className="beacon-dot" /> Personal branding for developers
-          </p>
-          <h1 className="text-balance text-3xl font-semibold leading-tight sm:text-4xl">
-            Turn your shipped work into{" "}
-            <span className="signal-text">LinkedIn posts</span>.
-          </h1>
-          <p className="mt-3 text-pretty text-sm leading-relaxed text-muted sm:text-base">
-            Loudship reads what you built on GitHub (merged PRs, releases, projects, commits) and
-            drafts posts in your voice. It&apos;s for developers who&apos;d rather ship than
-            self-promote. Your AI key stays in your browser, and nothing posts without you.
-          </p>
+          <div className={s.stage}><Composer /></div>
         </section>
 
-        {/* Workspace */}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-          {/* Left: shipped work */}
-          <div className="lg:sticky lg:top-[5.5rem] lg:h-[calc(100vh-7rem)]">
-            <div className="card-glow flex h-full flex-col rounded-2xl border border-line bg-surface/40 p-4">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="sr-only">Your shipped work</span>
-                {ghConnected && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={fetchActivity}
-                    disabled={loadingItems}
-                    className="ml-auto"
-                  >
-                    <RefreshCw className={loadingItems ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
-                    Refresh
-                  </Button>
-                )}
+        <section id="how" className={s.how}>
+          <h2>From merged to posted</h2>
+          <ol>
+            <li>
+              <div>
+                <h3>Connect GitHub</h3>
+                <p>Loudship reads your merged pull requests, releases, projects and commits. Public work needs one click. For private work, you choose the repos.</p>
               </div>
-              <div className="min-h-0 flex-1">
-                <WorkFeed
-                  items={items}
-                  loading={loadingItems}
-                  error={itemsError}
-                  connected={ghConnected}
-                  configured={connections?.configured.github ?? false}
-                  installUrl={connections?.github.installUrl}
-                  selectedId={selected?.id ?? null}
-                  onSelect={setSelected}
-                />
+              <ul className={s.repos} data-ui aria-label="Example: repos you chose">
+                <li data-on>paper-kite<span>Can read</span></li>
+                <li data-on>tin-lantern<span>Can read</span></li>
+                <li>secret-soup<span>No access</span></li>
+              </ul>
+            </li>
+            <li>
+              <div>
+                <h3>Pick a tone and length</h3>
+                <p>Choose a writing style too, or keep your own voice. Each run gives you three drafts to compare.</p>
               </div>
-            </div>
-          </div>
+              <dl className={s.settings} data-ui aria-label="Example: post settings">
+                <div><dt>Tone</dt><dd><span>Professional</span><span data-on>Casual</span><span>Story</span></dd></div>
+                <div><dt>Length</dt><dd><span data-on>Short</span><span>Medium</span><span>Long</span></dd></div>
+              </dl>
+            </li>
+            <li>
+              <div>
+                <h3>Copy the one you like</h3>
+                <p>Change a word or all of them, then post it yourself. Loudship never posts anything for you.</p>
+              </div>
+              <div className={s.copied} data-ui>
+                <p>Never wait for the same search twice. paper&#8209;kite now remembers your results.</p>
+                <span>Copied</span>
+              </div>
+            </li>
+          </ol>
+        </section>
 
-          {/* Right: composer */}
+        <HumbleMode />
+
+        <section id="privacy" className={s.privacy}>
+          <h2>It can&apos;t do much, on purpose</h2>
+          <dl>
+            <div><dt>Your AI key</dt><dd>Stays in your browser. It goes straight to Anthropic or OpenAI, never to us.</dd></div>
+            <div><dt>Your GitHub</dt><dd>Read-only. You choose which private repos it can see, if any.</dd></div>
+            <div><dt>Your LinkedIn</dt><dd>Nothing is ever posted. You copy a draft and post it yourself.</dd></div>
+          </dl>
+        </section>
+
+        <section className={s.open}>
+          <h2>Free forever, and open source</h2>
           <div>
-            <Generator
-              selectedItem={selected}
-              settings={settings}
-              options={options}
-              updateOptions={updateOptions}
-              linkedInName={connections?.linkedin.name}
-              hasKey={hasKey}
-              onOpenSettings={() => setSettingsOpen(true)}
-            />
+            <p>There is no paid plan and there won&apos;t be one. The code is MIT licensed, so you can read it, run it yourself, or make it better.</p>
+            <a href={REPO} className={s.button}>Contribute on GitHub</a>
           </div>
-        </div>
+        </section>
+
+        <section id="questions" className={s.faq}>
+          <h2>Fair questions</h2>
+          <div>
+            {FAQ.map(({ q, a }, i) => (
+              <details key={q} name="faq" open={i === 0}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
 
-      <footer className="mx-auto w-full max-w-6xl px-4 py-8 text-xs text-faint">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-5">
+      <footer className={s.footer}>
+        <Link href="/app" className={s.close}>
+          <span>What did you ship this week?</span>
+          <strong>Write the post</strong>
+        </Link>
+        <div>
           <p>Loudship writes the drafts. You decide what gets posted.</p>
-          <a
-            href="https://www.linkedin.com/feed/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-muted transition-colors hover:text-foreground"
-          >
-            Open LinkedIn <ArrowRight className="h-3 w-3" />
-          </a>
+          <nav aria-label="Footer">
+            <a href={REPO}>Source code</a>
+            <a href={`${REPO}/issues`}>Report a problem</a>
+            <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>
+          </nav>
         </div>
       </footer>
-
-      <SettingsDialog
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        settings={settings}
-        updateSettings={updateSettings}
-        connections={connections}
-        onRefreshConnections={fetchConnections}
-      />
-    </>
+    </div>
   );
 }

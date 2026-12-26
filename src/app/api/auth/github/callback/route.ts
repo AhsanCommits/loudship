@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   const savedState = c.get(COOKIES.stateGithub)?.value;
 
   const fail = (reason: string) =>
-    NextResponse.redirect(new URL(`/?error=${reason}`, req.url));
+    NextResponse.redirect(new URL(`/app?error=${reason}`, req.url));
 
   if (!code || !state || state !== savedState) return fail("github_state");
 
@@ -41,7 +41,7 @@ export async function GET(req: Request) {
 
     const user = await getUser(accessToken);
 
-    const res = NextResponse.redirect(new URL("/?connected=github", req.url));
+    const res = NextResponse.redirect(new URL("/app?connected=github", req.url));
     // shortcut: no refresh token, so people reconnect (one click) when GitHub's 8 hours are up;
     // store the refresh token if that proves annoying.
     const maxAge = tokenJson.expires_in;
