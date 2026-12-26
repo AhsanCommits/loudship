@@ -5,10 +5,10 @@
 [![CI](https://github.com/AhsanCommits/loudship/actions/workflows/ci.yml/badge.svg)](https://github.com/AhsanCommits/loudship/actions/workflows/ci.yml)
 
 <p align="center">
-  <a href="https://loudship.vercel.app"><img src="loudship.png" alt="Loudship — turn your shipped GitHub work into LinkedIn post drafts" width="900"></a>
+  <a href="https://loudship.vercel.app"><img src="docs/images/demo.gif" alt="Loudship demo: pick a merged pull request, choose a writing style, get three drafts, copy one" width="900"></a>
 </p>
 
-<p align="center"><a href="https://loudship.vercel.app"><b>▶ Live demo — loudship.vercel.app</b></a></p>
+<p align="center"><a href="https://loudship.vercel.app"><b>Try it at loudship.vercel.app</b></a>. The work and drafts in the demo are invented.</p>
 
 Loudship reads what you built on GitHub (merged PRs, releases, new projects, recent commits) and drafts LinkedIn posts in your voice. It's for developers who'd rather ship than self-promote: introverts, non-native English speakers, anyone who knows they should post but freezes on the empty box.
 
@@ -140,7 +140,6 @@ src/
 
 ## Roadmap
 
-- [ ] Short demo clip and screenshots
 - [ ] Tests and CI on every pull request
 - [ ] Contributor guide, issue templates and "good first issue" issues
 
