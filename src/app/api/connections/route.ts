@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { COOKIES, isConfigured } from "@/lib/oauth";
+import { COOKIES, env, isConfigured } from "@/lib/oauth";
 import type { Connections } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -40,6 +40,9 @@ export async function GET() {
       result.linkedin = { connected: true };
     }
   }
+
+  const slug = env().githubAppSlug;
+  if (slug) result.github.installUrl = `https://github.com/apps/${slug}/installations/new`;
 
   return NextResponse.json(result);
 }

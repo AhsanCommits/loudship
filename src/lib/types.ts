@@ -20,6 +20,8 @@ export interface WorkItem {
 export interface GithubConnection {
   connected: boolean;
   login?: string;
+  /** GitHub page where the user picks which private repos Loudship may read. */
+  installUrl?: string;
   name?: string;
   avatarUrl?: string;
 }

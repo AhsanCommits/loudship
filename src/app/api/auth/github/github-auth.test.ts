@@ -34,6 +34,7 @@ describe("starting GitHub sign-in", () => {
 
     expect(to.origin + to.pathname).toBe("https://github.com/login/oauth/authorize");
     expect(to.searchParams.get("redirect_uri")).toBe(`${ORIGIN}/api/auth/github/callback`);
+    expect(to.searchParams.has("scope")).toBe(false);
     expect(state).toBeTruthy();
     expect(res.headers.get("set-cookie")).toContain(`ls_state_gh=${state}`);
   });
@@ -62,18 +63,19 @@ describe("coming back from GitHub", () => {
       "fetch",
       vi
         .fn()
-        .mockResolvedValueOnce(Response.json({ access_token: "test-token" }))
+        .mockResolvedValueOnce(Response.json({ access_token: "test-token", expires_in: 28800 }))
         .mockResolvedValueOnce(Response.json({ login: "dev", name: "Dev", avatar_url: "" })),
     );
     jar.set("ls_state_gh", "expected");
 
     const res = await callback(get("/api/auth/github/callback?code=abc&state=expected"));
-    const token = res.headers.getSetCookie().find((c) => c.startsWith("ls_gh_token="));
+    const token = res.headers.getSetCookie().find((c) => c.startsWith("ls_gh_app_token="));
 
     expect(location(res).searchParams.get("connected")).toBe("github");
     expect(token).toContain("test-token");
     expect(token).toMatch(/httponly/i);
     expect(token).toMatch(/secure/i);
+    expect(token).toMatch(/max-age=28800/i);
   });
 
   it("reports a refused code and sets no token", async () => {
@@ -83,6 +85,6 @@ describe("coming back from GitHub", () => {
     const res = await callback(get("/api/auth/github/callback?code=abc&state=expected"));
 
     expect(location(res).searchParams.get("error")).toBe("github_token");
-    expect(res.headers.get("set-cookie") ?? "").not.toContain("ls_gh_token");
+    expect(res.headers.get("set-cookie") ?? "").not.toContain("ls_gh_app_token");
   });
 });

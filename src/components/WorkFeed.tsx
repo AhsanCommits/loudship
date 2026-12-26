@@ -40,6 +40,7 @@ export function WorkFeed({
   error,
   connected,
   configured,
+  installUrl,
   selectedId,
   onSelect,
 }: {
@@ -48,6 +49,7 @@ export function WorkFeed({
   error: string | null;
   connected: boolean;
   configured: boolean;
+  installUrl?: string;
   selectedId: string | null;
   onSelect: (item: WorkItem) => void;
 }) {
@@ -85,7 +87,7 @@ export function WorkFeed({
               </a>
             ) : (
               <p className="mt-1 text-xs text-faint">
-                GitHub OAuth isn&apos;t configured yet. Add your client ID and secret (see the README).
+                GitHub isn&apos;t set up yet. Add your client ID and secret (see the README).
               </p>
             )}
           </div>
@@ -141,6 +143,21 @@ export function WorkFeed({
           })
         )}
       </div>
+
+      {connected && installUrl && (
+        <p className="mt-3 text-xs text-faint">
+          Missing private work?{" "}
+          <a
+            href={installUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded text-muted underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+          >
+            Choose repos on GitHub
+          </a>{" "}
+          (read-only), then refresh.
+        </p>
+      )}
     </div>
   );
 }

@@ -196,6 +196,7 @@ export default function Home() {
                   error={itemsError}
                   connected={ghConnected}
                   configured={connections?.configured.github ?? false}
+                  installUrl={connections?.github.installUrl}
                   selectedId={selected?.id ?? null}
                   onSelect={setSelected}
                 />
