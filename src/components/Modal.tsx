@@ -20,6 +20,11 @@ export function Modal({
   className?: string;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  // Kept in a ref so a parent re-render doesn't re-run the focus effect and steal focus mid-typing.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -37,7 +42,7 @@ export function Modal({
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== "Tab") return;
@@ -69,7 +74,7 @@ export function Modal({
       // Restore focus to whatever opened the modal.
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -98,7 +103,7 @@ export function Modal({
           </div>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center text-muted transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center text-muted transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             aria-label="Close"
           >
             <X className="h-4 w-4" />

@@ -16,7 +16,7 @@ import { Modal } from "./Modal";
 import { Avatar } from "./Avatar";
 import { Button, buttonVariants } from "./ui/button";
 import { cn } from "@/lib/cn";
-import { MODELS, defaultModel, keyHint } from "@/lib/llm";
+import { MODELS, PROVIDERS, defaultModel } from "@/lib/llm";
 import type { Connections, Provider, Settings } from "@/lib/types";
 
 export function SettingsDialog({
@@ -65,10 +65,11 @@ export function SettingsDialog({
             <h3 className="text-sm font-semibold">AI provider &amp; key</h3>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div role="group" aria-label="AI provider" className="grid grid-cols-2 gap-2">
             {(["anthropic", "openai"] as Provider[]).map((p) => (
               <button
                 key={p}
+                aria-pressed={settings.provider === p}
                 onClick={() => setProvider(p)}
                 className={cn(
                   "cursor-pointer px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
@@ -77,8 +78,8 @@ export function SettingsDialog({
                     : "bg-background text-foreground hover:bg-surface-2",
                 )}
               >
-                <span className="block font-medium capitalize">
-                  {p === "anthropic" ? "Anthropic" : "OpenAI"}
+                <span className="block font-medium">
+                  {PROVIDERS[p].name}
                 </span>
                 <span className="text-sm">
                   {p === "anthropic" ? "Claude" : "GPT"}
@@ -104,7 +105,17 @@ export function SettingsDialog({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="settings-apikey" className="label">API key</label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="settings-apikey" className="label">API key</label>
+              <a
+                href={PROVIDERS[settings.provider].keysPage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-1 text-sm font-semibold text-accent underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Get a key from {PROVIDERS[settings.provider].name}
+              </a>
+            </div>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <input
@@ -116,7 +127,7 @@ export function SettingsDialog({
                       keys: { ...settings.keys, [settings.provider]: e.target.value },
                     })
                   }
-                  placeholder={keyHint(settings.provider)}
+                  placeholder={`${PROVIDERS[settings.provider].keyStart}...`}
                   spellCheck={false}
                   autoComplete="off"
                   className="h-10 w-full border border-line bg-surface px-3 pr-10 font-mono text-sm focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -124,7 +135,7 @@ export function SettingsDialog({
                 <button
                   type="button"
                   onClick={() => setShowKey((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded text-faint transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="absolute right-0 top-0 grid h-10 w-10 cursor-pointer place-items-center text-faint transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   aria-label={showKey ? "Hide key" : "Show key"}
                 >
                   {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -145,8 +156,8 @@ export function SettingsDialog({
             <p className="flex items-start gap-1.5 text-xs text-faint">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
               <span>
-                It&apos;s stored only in this browser (localStorage) and sent straight to{" "}
-                {settings.provider === "anthropic" ? "Anthropic" : "OpenAI"}{" "}
+                It&apos;s stored only in this browser and sent straight to{" "}
+                {PROVIDERS[settings.provider].name}{" "}
                 from your device. Loudship&apos;s server never sees it.
               </span>
             </p>
@@ -164,7 +175,7 @@ export function SettingsDialog({
             provider="github"
             icon={<Github className="h-4 w-4" />}
             title="GitHub"
-            description="Pull your merged PRs, releases, projects & commits."
+            description="Reads your merged PRs, releases, projects and commits."
             configured={connections?.configured.github ?? false}
             connected={connections?.github.connected ?? false}
             label={connections?.github.login}
@@ -176,7 +187,7 @@ export function SettingsDialog({
             provider="linkedin"
             icon={<Linkedin className="h-4 w-4" />}
             title="LinkedIn"
-            description="Read your profile to personalize posts. Drafts only, no auto-posting."
+            description="Adds your name to the drafts. Never posts for you."
             configured={connections?.configured.linkedin ?? false}
             connected={connections?.linkedin.connected ?? false}
             label={connections?.linkedin.name}
@@ -224,14 +235,14 @@ function ConnectionRow({
             </span>
           )}
         </p>
-        <p className="truncate text-xs text-faint">{description}</p>
+        <p className="text-xs text-faint">{description}</p>
       </div>
       {connected ? (
-        <Button variant="danger" size="sm" onClick={onDisconnect}>
+        <Button variant="danger" size="md" onClick={onDisconnect}>
           <Unplug className="h-3.5 w-3.5" /> Disconnect
         </Button>
       ) : configured ? (
-        <a href={`/api/auth/${provider}`} className={cn(buttonVariants({ variant: "subtle", size: "sm" }))}>
+        <a href={`/api/auth/${provider}`} className={cn(buttonVariants({ variant: "subtle", size: "md" }))}>
           <Plug className="h-3.5 w-3.5" /> Connect
         </a>
       ) : (

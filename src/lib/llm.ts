@@ -29,10 +29,36 @@ export function defaultModel(provider: Provider): string {
   return MODELS[provider][0].id;
 }
 
-export function keyHint(provider: Provider): string {
-  return provider === "anthropic"
-    ? "Anthropic key, starts with sk-ant- (console.anthropic.com)"
-    : "OpenAI key, starts with sk- (platform.openai.com)";
+export const PROVIDERS: Record<Provider, { name: string; keyStart: string; keysPage: string }> = {
+  anthropic: { name: "Anthropic", keyStart: "sk-ant-", keysPage: "https://console.anthropic.com/settings/keys" },
+  openai: { name: "OpenAI", keyStart: "sk-", keysPage: "https://platform.openai.com/api-keys" },
+};
+
+export interface WritingError {
+  text: string;
+  /** The person can fix it in Settings. */
+  fixInSettings?: boolean;
+}
+
+/** Turn a failed AI call into a plain sentence that says what to do next. */
+export function explainError(e: unknown, provider: Provider): WritingError {
+  const { name } = PROVIDERS[provider];
+  const message = e instanceof Error ? e.message : "";
+  const status = (e as { status?: unknown } | null)?.status;
+
+  if (e instanceof Anthropic.APIConnectionError || e instanceof OpenAI.APIConnectionError)
+    return { text: `Couldn't reach ${name}. Check your internet connection and try again.` };
+  // Our own errors, such as an empty reply, are already plain sentences.
+  if (typeof status !== "number") return { text: message || "Something went wrong. Try again." };
+  // OpenAI answers 429 when you're out of credit, where "wait and retry" would be wrong.
+  if (/insufficient|quota|billing|credit/i.test(message))
+    return { text: `${name} says there's a billing problem. Check your plan and credit there.` };
+  if (status === 401) return { text: `${name} didn't accept your API key.`, fixInSettings: true };
+  if (status === 403 || status === 404)
+    return { text: "Your key can't use this model. Pick another one.", fixInSettings: true };
+  if (status === 429) return { text: `${name} is limiting requests. Wait a minute and try again.` };
+  if (status >= 500) return { text: `${name} is having trouble. Try again in a few minutes.` };
+  return { text: `${name} refused the request (error ${status}). Try another model or piece of work.` };
 }
 
 interface GenerateArgs {

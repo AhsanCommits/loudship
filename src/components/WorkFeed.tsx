@@ -3,10 +3,11 @@ import {
   GitCommitHorizontal,
   GitPullRequest,
   Github,
+  RefreshCw,
   Rocket,
   TriangleAlert,
 } from "lucide-react";
-import { buttonVariants } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { cn } from "@/lib/cn";
 import type { WorkItem, WorkItemType } from "@/lib/types";
@@ -43,6 +44,7 @@ export function WorkFeed({
   installUrl,
   selectedId,
   onSelect,
+  onRefresh,
 }: {
   items: WorkItem[];
   loading: boolean;
@@ -52,21 +54,22 @@ export function WorkFeed({
   installUrl?: string;
   selectedId: string | null;
   onSelect: (item: WorkItem) => void;
+  onRefresh: () => void;
 }) {
   return (
     <div className="flex h-full flex-col">
       <div className="mb-3 flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-extrabold tracking-[-0.04em]">Your shipped work</h2>
-        </div>
-        {connected && items.length > 0 && (
-          <Badge tone="neutral">{items.length} items</Badge>
+        <h2 className="text-2xl font-extrabold tracking-[-0.04em]">Your shipped work</h2>
+        {connected && (
+          <Button variant="ghost" size="md" onClick={onRefresh} disabled={loading} className="-mr-2 px-2">
+            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} /> Refresh
+          </Button>
         )}
       </div>
 
       <div className="scroll-thin -mr-1 flex-1 space-y-2 overflow-y-auto pr-1">
         {!connected ? (
-          <div className="flex flex-col items-center gap-3 bg-background px-6 py-10 text-center">
+          <div className="flex flex-col items-center gap-3 bg-background px-6 py-10 text-center max-lg:h-full max-lg:justify-center">
             <div className="text-foreground">
               <Github className="h-6 w-6" />
             </div>
@@ -91,15 +94,23 @@ export function WorkFeed({
             )}
           </div>
         ) : loading ? (
-          <div className="space-y-2">
+          <div role="status" aria-label="Loading your work" className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="h-[68px] animate-pulse bg-background" />
             ))}
           </div>
         ) : error ? (
-          <div className="flex items-start gap-2 bg-danger-soft p-4 text-sm">
+          <div role="alert" className="flex items-start gap-2 bg-danger-soft p-4 text-sm">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-            <span className="text-muted">Couldn&apos;t load activity: {error}</span>
+            <p>
+              {error}{" "}
+              <a
+                href="/api/auth/github"
+                className="font-semibold text-accent underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Reconnect GitHub
+              </a>
+            </p>
           </div>
         ) : items.length === 0 ? (
           <div className="bg-background px-6 py-10 text-center text-sm text-faint">
@@ -112,9 +123,10 @@ export function WorkFeed({
             return (
               <button
                 key={item.id}
+                aria-pressed={selected}
                 onClick={() => onSelect(item)}
                 className={cn(
-                  "group w-full cursor-pointer p-3 text-left transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  "group w-full cursor-pointer p-3 text-left transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
                   selected
                     ? "bg-pick"
                     : "bg-background hover:bg-surface-2",

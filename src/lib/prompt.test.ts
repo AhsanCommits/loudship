@@ -26,7 +26,7 @@ describe("buildPrompt", () => {
     expect(buildPrompt(item, { ...options, styleId: style.id }).system).toContain(style.style);
   });
 
-  it("falls back to your own voice for an unknown style", () => {
+  it("falls back to the plain style for an unknown style", () => {
     const { system } = buildPrompt(item, { ...options, styleId: "removed-style" });
     expect(system).toContain(WRITING_STYLES[0].style);
   });

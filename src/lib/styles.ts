@@ -11,8 +11,8 @@ export interface WritingStyle {
 export const WRITING_STYLES: WritingStyle[] = [
   {
     id: "your-voice",
-    name: "Your voice",
-    blurb: "Clear and direct. No gimmicks, just the work explained well.",
+    name: "Plain and direct",
+    blurb: "No gimmicks, just the work explained well.",
     style:
       "Write in a clear, honest, first-person voice. No gimmicks or growth-hacky tricks. Be specific and grounded, and let the engineering work speak. Natural spoken English that a thoughtful developer would actually post.",
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePosts } from "./llm";
+import { explainError, parsePosts } from "./llm";
 
 describe("parsePosts", () => {
   it.each([
@@ -24,5 +24,24 @@ describe("parsePosts", () => {
 
   it("throws instead of showing JSON with no drafts in it", () => {
     expect(() => parsePosts("[]")).toThrow(/malformed/);
+  });
+});
+
+describe("explainError", () => {
+  const failed = (status: number, message = "") => Object.assign(new Error(message), { status });
+
+  it("sends people to Settings only for things they can fix there", () => {
+    expect(explainError(failed(401), "anthropic").fixInSettings).toBe(true);
+    expect(explainError(failed(404, '{"error":"not_found"}'), "openai").fixInSettings).toBe(true);
+    expect(explainError(failed(529), "anthropic").fixInSettings).toBeUndefined();
+  });
+
+  it("does not say wait when the account is out of credit", () => {
+    expect(explainError(failed(429, "You exceeded your current quota"), "openai").text).toContain("billing");
+    expect(explainError(failed(429), "openai").text).toContain("Wait a minute");
+  });
+
+  it("never shows a raw reply", () => {
+    expect(explainError(failed(400, '{"type":"error"}'), "anthropic").text).not.toContain("{");
   });
 });
