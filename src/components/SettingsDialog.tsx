@@ -61,7 +61,7 @@ export function SettingsDialog({
         {/* AI provider + key */}
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-signal" />
+            <KeyRound className="h-4 w-4 text-accent" />
             <h3 className="text-sm font-semibold">AI provider &amp; key</h3>
           </div>
 
@@ -71,16 +71,16 @@ export function SettingsDialog({
                 key={p}
                 onClick={() => setProvider(p)}
                 className={cn(
-                  "cursor-pointer rounded-xl border px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60",
+                  "cursor-pointer px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                   settings.provider === p
-                    ? "border-signal/50 bg-signal-soft text-foreground"
-                    : "border-line bg-surface/60 text-muted hover:border-line hover:text-foreground",
+                    ? "bg-foreground text-white"
+                    : "bg-background text-foreground hover:bg-surface-2",
                 )}
               >
                 <span className="block font-medium capitalize">
                   {p === "anthropic" ? "Anthropic" : "OpenAI"}
                 </span>
-                <span className="text-xs text-faint">
+                <span className="text-sm">
                   {p === "anthropic" ? "Claude" : "GPT"}
                 </span>
               </button>
@@ -93,7 +93,7 @@ export function SettingsDialog({
               id="settings-model"
               value={settings.model}
               onChange={(e) => updateSettings({ model: e.target.value })}
-              className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm focus-visible:border-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+              className="h-10 w-full border border-line bg-surface px-3 text-sm focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {MODELS[settings.provider].map((m) => (
                 <option key={m.id} value={m.id} className="bg-surface">
@@ -119,12 +119,12 @@ export function SettingsDialog({
                   placeholder={keyHint(settings.provider)}
                   spellCheck={false}
                   autoComplete="off"
-                  className="h-10 w-full rounded-xl border border-line bg-surface px-3 pr-10 font-mono text-sm focus-visible:border-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+                  className="h-10 w-full border border-line bg-surface px-3 pr-10 font-mono text-sm focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
                 <button
                   type="button"
                   onClick={() => setShowKey((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded text-faint transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded text-faint transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   aria-label={showKey ? "Hide key" : "Show key"}
                 >
                   {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -143,7 +143,7 @@ export function SettingsDialog({
               )}
             </div>
             <p className="flex items-start gap-1.5 text-xs text-faint">
-              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" />
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
               <span>
                 It&apos;s stored only in this browser (localStorage) and sent straight to{" "}
                 {settings.provider === "anthropic" ? "Anthropic" : "OpenAI"}{" "}
@@ -156,7 +156,7 @@ export function SettingsDialog({
         {/* Connections */}
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <Plug className="h-4 w-4 text-signal" />
+            <Plug className="h-4 w-4 text-accent" />
             <h3 className="text-sm font-semibold">Connected accounts</h3>
           </div>
 
@@ -211,15 +211,15 @@ function ConnectionRow({
   onDisconnect: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface/50 p-3">
-      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted">
+    <div className="flex items-center gap-3 bg-background p-3">
+      <div className="grid h-9 w-9 shrink-0 place-items-center bg-surface-2 text-muted">
         {connected ? <Avatar seed={seed} label={label} size={36} /> : icon}
       </div>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-sm font-medium">
           {title}
           {connected && (
-            <span className="inline-flex items-center gap-1 text-xs text-teal">
+            <span className="inline-flex items-center gap-1 text-xs text-accent">
               <Check className="h-3 w-3" /> {label ?? "connected"}
             </span>
           )}

@@ -76,7 +76,7 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-foreground/60"
         onClick={onClose}
         aria-hidden
       />
@@ -87,18 +87,18 @@ export function Modal({
         aria-label={title}
         tabIndex={-1}
         className={cn(
-          "rise relative my-8 w-full max-w-lg rounded-2xl border border-line bg-surface card-glow focus:outline-none",
+          "rise relative my-8 w-full max-w-lg bg-surface focus:outline-none",
           className,
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line p-5">
           <div>
-            {title && <h2 className="text-base font-semibold">{title}</h2>}
+            {title && <h2 className="text-2xl font-extrabold tracking-[-0.04em]">{title}</h2>}
             {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center text-muted transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             aria-label="Close"
           >
             <X className="h-4 w-4" />

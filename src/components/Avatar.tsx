@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-/** Deterministic illustrated avatar — a generated gradient + initials. No real photos. */
+/** Deterministic illustrated avatar — a generated colour and initials. No real photos. */
 function hash(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
@@ -28,20 +28,19 @@ export function Avatar({
   className?: string;
 }) {
   const h = hash(seed);
-  const hue1 = h % 360;
-  const hue2 = (h * 7 + 60) % 360;
+  const hue = h % 360;
   const text = initials(label ?? seed);
 
   return (
     <div
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-line",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-full",
         className,
       )}
       style={{
         width: size,
         height: size,
-        background: `linear-gradient(135deg, hsl(${hue1} 70% 52%), hsl(${hue2} 65% 42%))`,
+        background: `hsl(${hue} 65% 34%)`,
       }}
       aria-hidden={!label}
     >
@@ -50,8 +49,8 @@ export function Avatar({
         <img src={src} alt={label ?? ""} className="h-full w-full object-cover" />
       ) : (
         <span
-          className="font-semibold text-white/95"
-          style={{ fontSize: size * 0.38, textShadow: "0 1px 2px rgba(0,0,0,0.35)" }}
+          className="font-semibold text-white"
+          style={{ fontSize: size * 0.38 }}
         >
           {text}
         </span>

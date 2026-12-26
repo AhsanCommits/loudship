@@ -22,20 +22,20 @@ function Segmented<T extends string>({
   options: { value: T; label: string; hint?: string }[];
 }) {
   return (
-    <div className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-surface/60 p-1">
+    <div className="flex bg-background">
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "cursor-pointer rounded-lg px-2 py-1.5 text-center text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60 active:scale-[0.98]",
+            "cursor-pointer grow px-2 py-2.5 text-center text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]",
             value === o.value
-              ? "bg-surface-2 font-medium text-foreground shadow-sm"
-              : "text-muted hover:text-foreground",
+              ? "bg-foreground text-white"
+              : "text-foreground hover:bg-surface-2",
           )}
         >
           <span className="block">{o.label}</span>
-          {o.hint && <span className="block text-[0.65rem] text-faint">{o.hint}</span>}
+          {o.hint && <span className="block text-xs font-normal">{o.hint}</span>}
         </button>
       ))}
     </div>
@@ -55,10 +55,10 @@ function Toggle({
     <button
       onClick={onClick}
       className={cn(
-        "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60 active:scale-[0.98]",
+        "cursor-pointer px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]",
         active
-          ? "border-teal/40 bg-teal-soft text-teal"
-          : "border-line bg-surface/60 text-muted hover:text-foreground",
+          ? "bg-pick text-foreground"
+          : "bg-background text-foreground hover:bg-surface-2",
       )}
     >
       {children}
@@ -136,7 +136,7 @@ export function Generator({
           </div>
         ) : (
           <div className="flex items-center gap-2 text-sm text-faint">
-            <ArrowLeft className="h-4 w-4 shrink-0 text-signal/70" />
+            <ArrowLeft className="h-4 w-4 shrink-0 text-accent" />
             <span>Pick something you shipped, and Loudship drafts three posts about it.</span>
           </div>
         )}
@@ -198,7 +198,7 @@ export function Generator({
       {/* Generate */}
       <div className="space-y-2">
         <Button
-          variant="signal"
+          variant="primary"
           size="lg"
           className="w-full"
           disabled={!selectedItem || !hasKey || generating}
@@ -218,7 +218,7 @@ export function Generator({
         {!hasKey && (
           <button
             onClick={onOpenSettings}
-            className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded text-xs text-signal hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+            className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded text-sm font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <KeyRound className="h-3.5 w-3.5" /> Add your API key in Settings to generate
           </button>
@@ -226,8 +226,8 @@ export function Generator({
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-signal-2/30 bg-signal-soft/40 p-3 text-sm">
-          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-signal-2" />
+        <div className="flex items-start gap-2 bg-danger-soft p-3 text-sm">
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
           <span className="text-muted">{error}</span>
         </div>
       )}
@@ -236,8 +236,8 @@ export function Generator({
       {generating && drafts.length === 0 && (
         <div className="space-y-3 pt-1" aria-hidden>
           {[0, 1, 2].map((i) => (
-            <div key={i} className="overflow-hidden rounded-2xl border border-line bg-surface/50">
-              <div className="flex items-center justify-between border-b border-line/70 px-4 py-2.5">
+            <div key={i} className="overflow-hidden bg-surface">
+              <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
                 <span className="label text-faint/70">Draft {i + 1}</span>
                 <span className="h-3 w-12 rounded bg-surface-2" />
               </div>
@@ -256,8 +256,8 @@ export function Generator({
       {drafts.length > 0 && (
         <div className="space-y-3 pt-1">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-teal" />
-            <Badge tone="teal">{drafts.length} drafts ready</Badge>
+            <Sparkles className="h-4 w-4 text-accent" />
+            <Badge tone="pick">{drafts.length} drafts ready</Badge>
           </div>
           {drafts.map((d, i) => (
             <DraftCard key={i} text={d} index={i} />

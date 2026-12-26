@@ -119,7 +119,7 @@ On such drives, install with `npm install --no-bin-links`.
 
 ## Tech
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, the `@anthropic-ai/sdk` and `openai` SDKs (browser-side), and hand-rolled GitHub and LinkedIn OAuth. The component look follows the shadcn/Tailwind ("21st.dev") style on a dark "beacon" palette.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, the `@anthropic-ai/sdk` and `openai` SDKs (browser-side), and hand-rolled GitHub and LinkedIn OAuth. The landing page and the app share one look: Schibsted Grotesk, cobalt and lime on pale grey, with flat fills and square corners. The tokens are in `src/app/globals.css`.
 
 ## Layout
 

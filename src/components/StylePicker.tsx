@@ -19,20 +19,20 @@ export function StylePicker({
             onClick={() => onChange(c.id)}
             title={c.blurb}
             className={cn(
-              "relative flex cursor-pointer flex-col gap-2 rounded-xl border p-3 text-left transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60",
+              "relative flex cursor-pointer flex-col gap-2 p-3 text-left transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
               selected
-                ? "border-signal/50 bg-signal-soft/60"
-                : "border-line bg-surface/50 hover:border-line hover:bg-surface-2",
+                ? "bg-foreground text-white"
+                : "bg-background hover:bg-surface-2",
             )}
           >
             {selected && (
-              <span className="absolute right-2 top-2 grid h-4 w-4 place-items-center rounded-full bg-signal text-[#1a0e06]">
+              <span className="absolute right-2 top-2 grid h-4 w-4 place-items-center bg-pick text-foreground">
                 <Check className="h-3 w-3" strokeWidth={3} />
               </span>
             )}
             <div>
-              <p className="pr-5 text-sm font-medium leading-tight">{c.name}</p>
-              <p className="mt-0.5 line-clamp-2 text-xs text-faint">{c.blurb}</p>
+              <p className="pr-5 text-[0.9375rem] font-bold leading-tight tracking-tight">{c.name}</p>
+              <p className={cn("mt-1 line-clamp-3 text-[0.8125rem] leading-snug", selected ? "text-white" : "text-muted")}>{c.blurb}</p>
             </div>
           </button>
         );

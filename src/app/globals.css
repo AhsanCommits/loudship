@@ -1,31 +1,25 @@
 @import "tailwindcss";
 
 /*
-  Loudship design system — "ship loud".
-  Ink background, a signal-amber beacon accent, and a teal secondary.
-  Chosen to read as a dev/maker tool, not a generic SaaS template.
+  Loudship design system, shared by the landing page and the app.
+  Pale grey ground, near-black ink, cobalt for actions, lime for what you picked.
+  Flat fills and square corners: no gradients, glows or shadows at rest.
 */
 @theme {
-  --color-background: #0a0d13;
-  --color-surface: #11151e;
-  --color-surface-2: #161b26;
-  --color-line: #232a38;
-  --color-line-soft: #1b212d;
-  --color-foreground: #e7ebf3;
-  --color-muted: #9aa3b6;
-  --color-faint: #828ba0;
+  --color-background: #eef0f3;
+  --color-surface: #ffffff;
+  --color-surface-2: #e0e4ea;
+  --color-line: #cfd5de;
+  --color-foreground: #0b0c0e;
+  --color-muted: #3d444f;
+  --color-faint: #596170;
 
-  --color-signal: #ff8a3d;
-  --color-signal-2: #ff6a5e;
-  --color-signal-soft: #2a1b14;
+  --color-accent: #1f2de6;
+  --color-pick: #d9ff43;
+  --color-danger: #b8251c;
+  --color-danger-soft: #fbe4e1;
 
-  --color-teal: #35e0c8;
-  --color-teal-soft: #11241f;
-
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-
-  --radius: 0.9rem;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -33,7 +27,7 @@
     border-color: var(--color-line);
   }
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
     background: var(--color-background);
@@ -41,70 +35,16 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  /* The landing page is light: match what shows when scrolling past its edges. */
-  body:has([data-landing]) {
-    background: #eef0f3;
-  }
   ::selection {
-    background: color-mix(in srgb, var(--color-signal) 35%, transparent);
+    background: var(--color-pick);
+    color: var(--color-foreground);
   }
-}
-
-/* Ambient backdrop: faint grid + two beacon glows, fixed behind everything. */
-.beacon-bg::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background:
-    radial-gradient(60rem 60rem at 12% -10%, color-mix(in srgb, var(--color-signal) 14%, transparent), transparent 60%),
-    radial-gradient(50rem 50rem at 95% 0%, color-mix(in srgb, var(--color-teal) 9%, transparent), transparent 55%);
-  pointer-events: none;
-}
-.beacon-bg::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(80rem 60rem at 50% -10%, #000 30%, transparent 80%);
-  opacity: 0.35;
-  pointer-events: none;
-}
-
-.signal-gradient {
-  background-image: linear-gradient(135deg, var(--color-signal), var(--color-signal-2));
-}
-.signal-text {
-  background-image: linear-gradient(120deg, var(--color-signal), var(--color-signal-2) 55%, var(--color-teal));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.card-glow {
-  box-shadow:
-    0 1px 0 0 color-mix(in srgb, #fff 4%, transparent) inset,
-    0 20px 50px -30px rgba(0, 0, 0, 0.9);
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-faint);
-}
-
-@keyframes beacon-pulse {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-.beacon-dot {
-  animation: beacon-pulse 2.4s ease-in-out infinite;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-foreground);
 }
 
 @keyframes rise {
@@ -126,8 +66,7 @@
   border-radius: 9999px;
 }
 
-/* Respect the OS "reduce motion" setting: stop the perpetual beacon pulse and
-   neutralize entrance/spin/pulse animations while keeping their final states. */
+/* Respect the OS "reduce motion" setting: neutralize entrance/spin/pulse animations while keeping their final states. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -135,8 +74,5 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .beacon-dot {
-    animation: none !important;
   }
 }

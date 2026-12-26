@@ -142,8 +142,8 @@ export default function Home() {
           <div
             className={
               banner.kind === "ok"
-                ? "rounded-xl border border-teal/30 bg-teal-soft px-4 py-2.5 text-sm text-foreground"
-                : "rounded-xl border border-signal-2/30 bg-signal-soft px-4 py-2.5 text-sm text-foreground"
+                ? "bg-pick px-4 py-3 text-sm font-semibold text-foreground"
+                : "bg-danger-soft px-4 py-3 text-sm font-semibold text-foreground"
             }
             role="status"
           >
@@ -155,14 +155,10 @@ export default function Home() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         {/* Hero */}
         <section className="mb-8 max-w-2xl">
-          <p className="label mb-2 flex items-center gap-1.5">
-            <span className="beacon-dot" /> Personal branding for developers
-          </p>
-          <h1 className="text-balance text-3xl font-semibold leading-tight sm:text-4xl">
-            Turn your shipped work into{" "}
-            <span className="signal-text">LinkedIn posts</span>.
+          <h1 className="text-balance text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl">
+            Turn your shipped work into LinkedIn posts.
           </h1>
-          <p className="mt-3 text-pretty text-sm leading-relaxed text-muted sm:text-base">
+          <p className="mt-3 text-pretty text-base leading-relaxed sm:text-lg">
             Loudship reads what you built on GitHub (merged PRs, releases, projects, commits) and
             drafts posts in your voice. It&apos;s for developers who&apos;d rather ship than
             self-promote. Your AI key stays in your browser, and nothing posts without you.
@@ -173,7 +169,7 @@ export default function Home() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           {/* Left: shipped work */}
           <div className="lg:sticky lg:top-[5.5rem] lg:h-[calc(100vh-7rem)]">
-            <div className="card-glow flex h-full flex-col rounded-2xl border border-line bg-surface/40 p-4">
+            <div className="flex h-full flex-col bg-surface p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="sr-only">Your shipped work</span>
                 {ghConnected && (
@@ -220,7 +216,7 @@ export default function Home() {
       </main>
 
       <footer className="mx-auto w-full max-w-6xl px-4 py-8 text-xs text-faint">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-5">
           <p>Loudship writes the drafts. You decide what gets posted.</p>
           <a
             href="https://www.linkedin.com/feed/"
