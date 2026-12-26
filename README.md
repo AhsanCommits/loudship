@@ -18,12 +18,14 @@ What it does:
 - Tune each post: tone, length, three variations per run, plus humble, emoji, and hashtag toggles.
 - Pick a creator style to write in the spirit of a well-known LinkedIn voice. This emulates the writing style only. Loudship is not affiliated with or endorsed by any named creator, and the avatars are generated illustrations.
 
+**Free and open source.** Loudship is free to use, with no paid plan, and the code is open for anyone to read and improve. Contributions are welcome (see [Contributing](#contributing)).
+
 ## Quick start
 
 ```bash
 # 1. Install dependencies.
-#    This drive is exFAT, which can't create symlinks, so skip bin-links.
-npm install --no-bin-links
+npm install
+#    On a drive without symlink support (for example exFAT), use: npm install --no-bin-links
 
 # 2. (optional) Set up the connectors. See "OAuth setup" below.
 cp .env.example .env.local   # then fill in the client IDs and secrets
@@ -92,7 +94,7 @@ LinkedIn access is read-only. Loudship drafts; you copy and post. It never publi
 
 ## Scripts
 
-This drive is exFAT, which doesn't support symlinks, so the scripts call the Next.js binary directly instead of relying on `node_modules/.bin`:
+The scripts call the Next.js binary directly instead of relying on `node_modules/.bin`, so they also work on drives without symlink support (for example exFAT):
 
 | Command | What it does |
 | --- | --- |
@@ -101,7 +103,7 @@ This drive is exFAT, which doesn't support symlinks, so the scripts call the Nex
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 
-If you reinstall dependencies, use `npm install --no-bin-links`.
+On such drives, install with `npm install --no-bin-links`.
 
 ## Tech
 
@@ -121,3 +123,15 @@ src/
   components/                  Header, WorkFeed, Generator, DraftCard, and so on
   lib/                         types, store (localStorage), llm, prompt, oauth, github
 ```
+
+## Roadmap
+
+- [ ] Landing page at `/`, with the app moved to `/app`
+- [ ] Short demo clip and screenshots
+- [ ] Writing styles described by style rather than by creator name
+- [ ] Tests and CI on every pull request
+- [ ] Contributor guide, issue templates and "good first issue" issues
+
+## Contributing
+
+Issues and pull requests are welcome. For anything bigger than a small fix, open an issue first so we can agree on the approach. Run `npm run lint` before you open a pull request.
