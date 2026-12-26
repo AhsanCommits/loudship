@@ -28,3 +28,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  docker:
+    name: Docker starts with sample data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach
+      - run: curl --silent --retry 20 --retry-delay 1 --retry-all-errors --fail http://localhost:3000/api/github/activity | grep sample-dev
+      - if: failure()
+        run: docker compose logs

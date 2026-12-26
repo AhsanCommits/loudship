@@ -1,0 +1,11 @@
+services:
+  loudship:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      # Invented GitHub work by default. For your own, fill in .env.local and set SAMPLE_DATA=0.
+      SAMPLE_DATA: ${SAMPLE_DATA:-1}
+    env_file:
+      - path: .env.local
+        required: false

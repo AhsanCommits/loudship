@@ -1,0 +1,8 @@
+# Never copy secrets into an image.
+.env*
+.git
+.next
+.vercel
+node_modules
+docs
+*.tsbuildinfo

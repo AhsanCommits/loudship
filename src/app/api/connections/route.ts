@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { COOKIES, env, isConfigured } from "@/lib/oauth";
+import { COOKIES, env, isConfigured, sampleData } from "@/lib/oauth";
 import { githubUserCookie, linkedinProfileCookie, readCookie } from "@/lib/schemas";
 import type { Connections } from "@/lib/types";
 
@@ -29,6 +29,11 @@ export async function GET() {
 
   const slug = env().githubAppSlug;
   if (slug) result.github.installUrl = `https://github.com/apps/${slug}/installations/new`;
+
+  if (sampleData()) {
+    result.github = { connected: true, login: "sample-dev", name: "Sample Developer" };
+    result.configured.github = true;
+  }
 
   return NextResponse.json(result);
 }
