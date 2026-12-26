@@ -5,7 +5,7 @@ import { ArrowLeft, KeyRound, Loader2, Sparkles, TriangleAlert, Wand2 } from "lu
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
-import { CreatorPicker } from "./CreatorPicker";
+import { StylePicker } from "./StylePicker";
 import { DraftCard } from "./DraftCard";
 import { cn } from "@/lib/cn";
 import { generatePosts } from "@/lib/llm";
@@ -172,10 +172,10 @@ export function Generator({
         </div>
 
         <div className="space-y-1.5">
-          <p className="label">Creator style</p>
-          <CreatorPicker
-            value={options.creatorStyleId}
-            onChange={(id) => updateOptions({ creatorStyleId: id })}
+          <p className="label">Writing style</p>
+          <StylePicker
+            value={options.styleId}
+            onChange={(id) => updateOptions({ styleId: id })}
           />
         </div>
 

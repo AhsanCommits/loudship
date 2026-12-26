@@ -1,4 +1,4 @@
-import { getCreatorStyle } from "./creators";
+import { getWritingStyle } from "./styles";
 import type { GenerationOptions, WorkItem } from "./types";
 
 const LENGTH_GUIDE: Record<GenerationOptions["length"], string> = {
@@ -25,7 +25,7 @@ export function buildPrompt(
   options: GenerationOptions,
   authorName?: string,
 ): { system: string; user: string } {
-  const creator = getCreatorStyle(options.creatorStyleId);
+  const writingStyle = getWritingStyle(options.styleId);
 
   const rules: string[] = [
     `Length: ${LENGTH_GUIDE[options.length]}`,
@@ -47,8 +47,8 @@ export function buildPrompt(
     "The author is often introverted or a non-native English speaker, so write clear, natural, idiomatic English. Never cringe, never corporate buzzword soup.",
     "Hard rules: never invent facts, metrics, or outcomes that are not in the provided work. If a detail is missing, write around it rather than fabricating it. No fake numbers.",
     "",
-    `WRITING STYLE (${creator.name}):`,
-    creator.style,
+    `WRITING STYLE (${writingStyle.name}):`,
+    writingStyle.style,
     "",
     "OUTPUT FORMAT:",
     "Return ONLY a JSON array of exactly 3 strings: three distinct variations of the post.",

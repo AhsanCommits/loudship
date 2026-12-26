@@ -70,7 +70,7 @@ export function useSettings() {
 const DEFAULT_OPTIONS: GenerationOptions = {
   tone: "professional",
   length: "medium",
-  creatorStyleId: "default",
+  styleId: "your-voice",
   humble: true,
   emoji: false,
   hashtags: true,
