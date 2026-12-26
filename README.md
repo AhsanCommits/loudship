@@ -37,7 +37,7 @@ npm run dev
 # http://localhost:3000
 ```
 
-Then open the app, click Settings, pick your AI provider, paste your API key, and connect GitHub.
+Then open the app at `/app`, click Settings, pick your AI provider, paste your API key, and connect GitHub.
 
 The app boots fine without any `.env.local`. The connector buttons stay disabled and the UI says they aren't configured, which is handy if you just want to look around. You still need your own AI key (in Settings) to generate posts.
 
@@ -126,19 +126,20 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, the `@anthropic-
 ```
 src/
   app/
-    page.tsx                   the workspace (feed, composer, settings)
+    page.tsx                   the landing page
+    app/page.tsx               the workspace (feed, composer, settings)
     layout.tsx, globals.css    shell and design system
     api/
       connections/             GET current connection status
       github/activity/         GET the normalized "shipped work" feed
       auth/{github,linkedin}/  OAuth start, callback, and disconnect
+  components/landing/          the landing page's interactive parts and sample work
   components/                  Header, WorkFeed, Generator, DraftCard, and so on
   lib/                         types, store (localStorage), llm, prompt, oauth, github
 ```
 
 ## Roadmap
 
-- [ ] Landing page at `/`, with the app moved to `/app`
 - [ ] Short demo clip and screenshots
 - [ ] Tests and CI on every pull request
 - [ ] Contributor guide, issue templates and "good first issue" issues

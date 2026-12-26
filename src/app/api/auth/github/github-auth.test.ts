@@ -43,6 +43,7 @@ describe("starting GitHub sign-in", () => {
     vi.stubEnv("GITHUB_CLIENT_ID", "");
     const res = await start(get("/api/auth/github"));
     expect(location(res).searchParams.get("error")).toBe("github_not_configured");
+    expect(location(res).pathname).toBe("/app");
   });
 });
 
@@ -55,6 +56,7 @@ describe("coming back from GitHub", () => {
     const res = await callback(get("/api/auth/github/callback?code=abc&state=forged"));
 
     expect(location(res).searchParams.get("error")).toBe("github_state");
+    expect(location(res).pathname).toBe("/app");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -72,6 +74,7 @@ describe("coming back from GitHub", () => {
     const token = res.headers.getSetCookie().find((c) => c.startsWith("ls_gh_app_token="));
 
     expect(location(res).searchParams.get("connected")).toBe("github");
+    expect(location(res).pathname).toBe("/app");
     expect(token).toContain("test-token");
     expect(token).toMatch(/httponly/i);
     expect(token).toMatch(/secure/i);

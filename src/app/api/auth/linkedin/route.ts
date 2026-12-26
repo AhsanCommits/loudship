@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 
 export async function GET(req: Request) {
   if (!isConfigured().linkedin) {
-    return NextResponse.redirect(new URL("/?error=linkedin_not_configured", req.url));
+    return NextResponse.redirect(new URL("/app?error=linkedin_not_configured", req.url));
   }
 
   const state = randomState();

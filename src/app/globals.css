@@ -41,6 +41,10 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  /* The landing page is light: match what shows when scrolling past its edges. */
+  body:has([data-landing]) {
+    background: #eef0f3;
+  }
   ::selection {
     background: color-mix(in srgb, var(--color-signal) 35%, transparent);
   }
