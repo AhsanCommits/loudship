@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { errorKind, log } from "@/lib/log";
 import { COOKIES, callbackUrl, clearCookie, env, setCookie } from "@/lib/oauth";
+import { linkedinUser, tokenReply } from "@/lib/schemas";
 
 export const runtime = "nodejs";
 
@@ -12,8 +14,10 @@ export async function GET(req: Request) {
   const c = await cookies();
   const savedState = c.get(COOKIES.stateLinkedin)?.value;
 
-  const fail = (reason: string) =>
-    NextResponse.redirect(new URL(`/app?error=${reason}`, req.url));
+  const fail = (reason: string, cause?: string) => {
+    log("warn", "sign_in_failed", { reason, cause });
+    return NextResponse.redirect(new URL(`/app?error=${reason}`, req.url));
+  };
 
   if (!code || !state || state !== savedState) return fail("linkedin_state");
 
@@ -29,7 +33,7 @@ export async function GET(req: Request) {
         client_secret: env().linkedinClientSecret,
       }),
     });
-    const tokenJson = (await tokenRes.json()) as { access_token?: string };
+    const tokenJson = tokenReply.parse(await tokenRes.json());
     const accessToken = tokenJson.access_token;
     if (!accessToken) return fail("linkedin_token");
 
@@ -38,11 +42,7 @@ export async function GET(req: Request) {
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",
     });
-    const info = (await infoRes.json()) as {
-      name?: string;
-      email?: string;
-      picture?: string;
-    };
+    const info = linkedinUser.parse(await infoRes.json());
 
     const res = NextResponse.redirect(new URL("/app?connected=linkedin", req.url));
     setCookie(res, req, COOKIES.liToken, accessToken);
@@ -54,7 +54,7 @@ export async function GET(req: Request) {
     );
     clearCookie(res, COOKIES.stateLinkedin);
     return res;
-  } catch {
-    return fail("linkedin_exchange");
+  } catch (e) {
+    return fail("linkedin_exchange", errorKind(e));
   }
 }

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { COOKIES, env, isConfigured } from "@/lib/oauth";
+import { githubUserCookie, linkedinProfileCookie, readCookie } from "@/lib/schemas";
 import type { Connections } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -17,28 +18,13 @@ export async function GET() {
   const ghToken = c.get(COOKIES.ghToken)?.value;
   const ghUser = c.get(COOKIES.ghUser)?.value;
   if (ghToken && ghUser) {
-    try {
-      const u = JSON.parse(ghUser);
-      result.github = { connected: true, login: u.login, name: u.name, avatarUrl: u.avatarUrl };
-    } catch {
-      result.github = { connected: true };
-    }
+    result.github = { connected: true, ...readCookie(githubUserCookie, ghUser) };
   }
 
   const liToken = c.get(COOKIES.liToken)?.value;
   const liProfile = c.get(COOKIES.liProfile)?.value;
   if (liToken && liProfile) {
-    try {
-      const p = JSON.parse(liProfile);
-      result.linkedin = {
-        connected: true,
-        name: p.name,
-        email: p.email,
-        pictureUrl: p.pictureUrl,
-      };
-    } catch {
-      result.linkedin = { connected: true };
-    }
+    result.linkedin = { connected: true, ...readCookie(linkedinProfileCookie, liProfile) };
   }
 
   const slug = env().githubAppSlug;
