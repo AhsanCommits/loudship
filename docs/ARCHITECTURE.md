@@ -21,7 +21,7 @@ flowchart LR
   Page -->|"chosen work and AI key"| AI["Anthropic or OpenAI"]
 ```
 
-The arrow to notice is the last one. It goes from the browser straight to the AI provider, so the key never passes through Loudship's server.
+The arrow to notice goes to Anthropic or OpenAI. It starts in the browser, so the key never passes through Loudship's server.
 
 ## The parts
 
