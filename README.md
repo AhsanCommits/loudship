@@ -151,6 +151,15 @@ src/
   lib/                         types, store (localStorage), llm, prompt, oauth, github
 ```
 
+## What I learned
+
+- **"Read-only" is only true if the permission says so.** The first version only read from GitHub, but its sign-in asked for write access to people's repos, because that kind of sign-in has no read-only option for private ones. Moving to a GitHub App took more setup, and now the promise is enforced by GitHub instead of by me.
+- **Test the way people really use it.** Pasting an AI key worked. Typing one lost focus after every letter. Pasting is what you do when you're testing your own app, so the bug stayed hidden until a review that typed.
+- **Measure before you optimise.** The feed felt a little slow. One log line with a time in it showed why it mattered: the parts were loading one after another. Loading them together cut it from 3.4 seconds to 1.6.
+- **Next time, I'd settle permissions and add tests first.** Changing how people sign in after launch means asking everyone to connect again.
+
+The part I'm proudest of is what Loudship doesn't do. It never sees your AI key, can't change your repos, and never posts for you.
+
 ## Contributing
 
 Issues and pull requests are welcome, and so are first-time contributors. [CONTRIBUTING.md](CONTRIBUTING.md) covers running it, proposing a change and the code style.
